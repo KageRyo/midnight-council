@@ -87,8 +87,10 @@ func TestTokenBucketAllowsBurstRefillsAndCapsCapacity(t *testing.T) {
 	startedAt := time.Date(2030, time.January, 2, 3, 4, 5, 0, time.UTC)
 	bucket := newTokenBucket(RateLimit{EventsPerSecond: 2, Burst: 2}, startedAt)
 
-	if !bucket.allow(startedAt) || !bucket.allow(startedAt) {
-		t.Fatal("initial burst should be allowed")
+	for event := 1; event <= 2; event++ {
+		if !bucket.allow(startedAt) {
+			t.Fatalf("initial burst event %d should be allowed", event)
+		}
 	}
 	if bucket.allow(startedAt) {
 		t.Fatal("event beyond initial burst should be rejected")
@@ -101,8 +103,10 @@ func TestTokenBucketAllowsBurstRefillsAndCapsCapacity(t *testing.T) {
 	}
 
 	refilledAt := startedAt.Add(10 * time.Second)
-	if !bucket.allow(refilledAt) || !bucket.allow(refilledAt) {
-		t.Fatal("bucket should refill to burst capacity")
+	for event := 1; event <= 2; event++ {
+		if !bucket.allow(refilledAt) {
+			t.Fatalf("bucket should refill to burst capacity; event %d was rejected", event)
+		}
 	}
 	if bucket.allow(refilledAt) {
 		t.Fatal("refill should not exceed burst capacity")

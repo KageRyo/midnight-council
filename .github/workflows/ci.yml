@@ -35,13 +35,13 @@ jobs:
       - run: make mod-verify
       - run: make vuln
       - name: Build container image
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           load: true
           tags: midnight-council:ci
       - name: Scan container image
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: midnight-council:ci
           format: table
@@ -62,8 +62,8 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npm ci --ignore-scripts
+      - run: npx --no-install playwright install --with-deps chromium
       - run: npm run test:e2e
       - name: Upload Playwright failure artifacts
         if: failure()
