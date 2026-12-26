@@ -1,6 +1,6 @@
 # Release and maintenance
 
-Midnight Council is an experimental pre-release project. Releases are deliberate checkpoints for local or controlled deployments; they do not imply a hosted service, API stability, or production support commitment.
+Midnight Council is an experimental pre-release project. Releases are for local or controlled deployments. There is no hosted service or production support, and the API may change.
 
 ## Version and GitHub display
 
