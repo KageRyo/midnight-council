@@ -6,6 +6,25 @@
 
 Midnight Council is a browser-based, real-time social deduction game prototype inspired by classic night-and-day party games.
 
+![One made-up round of Midnight Council in five steps: lobby, night, discussion, vote, and result. The text under the picture describes each step.](docs/assets/round-demo.gif)
+
+One round with four made-up players, seen from Dov's screen. The interface is in Traditional Chinese, so each step has an English caption:
+
+1. **Lobby:** the other players press ready, and the room owner starts the game.
+2. **Night:** Dov is dealt the detective role and secretly checks Cleo.
+3. **Discussion:** Bram was killed overnight. Dov tells the others that Cleo is the killer.
+4. **Vote:** everyone still alive votes for a player or abstains.
+5. **Result:** Cleo is voted out, the council side wins, and all roles are shown.
+
+The recording skips the short last-words phase after the vote and leaves out the right-hand column (event log and win conditions) to save space.
+
+<details>
+<summary>Still image of the discussion step</summary>
+
+![Discussion step on Dov's screen. The left side shows Dov's detective role, a check result that marks Cleo as the killer, and four seats with Bram eliminated. The middle shows the discussion phase and a chat between Ada, Dov, and Cleo.](docs/assets/round-discussion.png)
+
+</details>
+
 The Go server and its embedded web client support the following game flow: nickname-based player or spectator join, room readiness and administration, owner start, random hidden-role assignment, real-time chat, night actions, day discussion, voting, execution, timed last words, win detection, settlement, return to waiting, rematches, and reconnect-token based disconnect/reconnect.
 
 ## Project Status
@@ -101,7 +120,7 @@ Not included yet: persistent accounts, JWT auth, PostgreSQL, Redis, built-in mod
 - Reconnect tokens are bearer credentials stored by the browser; revisit the trust model before a public deployment.
 - A public deployment must configure exact browser origins, proxy trust, and admission limits as described in [`docs/deployment.md`](docs/deployment.md).
 
-See [`docs/architecture.md`](docs/architecture.md), [`docs/web-client.md`](docs/web-client.md), [`docs/websocket-protocol.md`](docs/websocket-protocol.md), [`docs/deployment.md`](docs/deployment.md), [`docs/roadmap.md`](docs/roadmap.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), and [`docs/release.md`](docs/release.md) for design details, limitations, contribution guidance, and maintenance plans.
+See [`docs/architecture.md`](docs/architecture.md), [`docs/web-client.md`](docs/web-client.md), [`DESIGN.md`](DESIGN.md), [`docs/websocket-protocol.md`](docs/websocket-protocol.md), [`docs/deployment.md`](docs/deployment.md), [`docs/roadmap.md`](docs/roadmap.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), and [`docs/release.md`](docs/release.md) for design details, limitations, contribution guidance, and maintenance plans.
 
 ## Development and Verification
 
@@ -226,7 +245,7 @@ The client supports:
 
 The browser stores a generated `player_id`, display name, reconnect token, next client sequence, and unacknowledged events per room in local storage. A temporary disconnect triggers automatic reconnect and ordered replay; an already-applied sequence is acknowledged as a duplicate without running the action twice. The reconnect token is never displayed or included in public room state. Chat is live-only beyond any unacknowledged send and is not retained as history; authoritative game events remain available in the room log.
 
-See [`docs/web-client.md`](docs/web-client.md) for client behavior, storage, and current limitations.
+See [`docs/web-client.md`](docs/web-client.md) for client behavior, storage, and current limitations, and [`DESIGN.md`](DESIGN.md) for colors, type, components, and other visual rules.
 
 ## WebSocket API
 

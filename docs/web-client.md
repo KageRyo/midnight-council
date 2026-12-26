@@ -2,6 +2,8 @@
 
 The web client is a responsive single-page interface served by the same Go process as the WebSocket API. It is intentionally framework-free and embedded in the executable, so local development and deployment do not require Node.js or a separate static-file server.
 
+For colors, type, components, and other visual rules, see [`DESIGN.md`](../DESIGN.md).
+
 ## Source Layout
 
 ```text
