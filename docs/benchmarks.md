@@ -25,4 +25,4 @@ The harness sent one `presence` event and one `chat` event from each connected c
 - Server settings: `MAX_ROOMS=120`, `WS_MAX_CONNECTIONS_PER_IP=1200`, `WS_CONNECTIONS_PER_SECOND=1000`, `WS_CONNECTION_BURST=1200`, `WS_ROOM_CREATIONS_PER_SECOND=100`, `WS_ROOM_CREATION_BURST=120`.
 - Command: `go run ./cmd/loadtest -target ws://127.0.0.1:18081 -rooms 100 -players 10 -workers 100 -hold 5s`.
 
-The raised admission limits are deliberately test-specific. The container defaults remain defensive for public deployment and should be paired with reverse-proxy limits.
+The raised admission limits are for this test only. For public deployment, keep the stricter container defaults and add reverse-proxy limits.

@@ -178,7 +178,7 @@ Reclaiming an existing participant ID requires the exact token and the same play
 
 ## Persistence and Scaling Boundaries
 
-The current design deliberately has no external state:
+The current design has no external state:
 
 - accounts and rooms are not persisted;
 - chat messages are live-only and are not retained in snapshots;
