@@ -1,8 +1,8 @@
 # Trademark and brand policy
 
-This policy separates the Midnight Council project's code license from its
-name and visual identity. It describes the project's current brand-use
-expectations and does not replace rights that may exist under applicable law.
+The code license covers the code. This page covers the Midnight Council name
+and visual identity, and how we'd like people to use them. Any rights that
+exist under the law still apply.
 
 ## Project marks
 
@@ -15,7 +15,7 @@ The project marks include:
   similar names presented as the project or an official offering, including
   examples such as `午夜議會` and `ミッドナイト・カウンシル`
 
-This list is illustrative rather than exhaustive.
+These are examples. Similar names and artwork count too.
 
 ## Code and brand are separate
 

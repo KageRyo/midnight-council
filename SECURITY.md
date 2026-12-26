@@ -18,15 +18,15 @@ Please do not open a public issue, discussion, or pull request for a suspected v
 
 Include the affected commit or release, configuration, reproduction steps, expected impact, and any suggested mitigation. Redact reconnect tokens, credentials, private deployment details, player identifiers, and personal data from reports and logs.
 
-If private vulnerability reporting is unavailable, contact the repository maintainers privately through GitHub before sharing details publicly. There is currently no guaranteed acknowledgement or remediation SLA.
+If private vulnerability reporting is unavailable, contact the repository maintainers privately through GitHub before sharing details publicly. We can't promise how quickly we'll reply or ship a fix.
 
 ## Current security assumptions
 
-Deployments should review these limitations before exposing a server to untrusted users:
+Check these before you open a server to people you don't trust:
 
 - `ALLOWED_ORIGINS` and `TRUSTED_PROXIES` must match the actual browser and proxy topology.
 - A reconnect token is a bearer credential for a player or spectator seat; anyone who obtains it may recover that seat.
-- Rate limits are process-local and are not a substitute for an edge firewall or distributed abuse controls.
+- Rate limits only count requests inside one process. For a public server, also use an edge firewall or a shared rate limiter.
 - Rooms, reconnect credentials, and game state are held in process memory and are not an account or audit system.
 - The default chat policy allows messages; deployments that need moderation must inject and operate a stricter policy.
 
