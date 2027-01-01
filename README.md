@@ -29,7 +29,9 @@ The Go server includes the web client. Join with a nickname to play or watch. Th
 
 ## Project Status
 
-You can play locally. The API may change before release. No public demo is available yet.
+[Play Midnight Council](https://midnight.kageryo.coderyo.com) or run it locally. The API may change before release.
+
+The free demo sleeps after 15 minutes without traffic. The first visit after that can take about a minute. Rooms live in memory and disappear when the server restarts.
 
 The source code is licensed under the Apache License, Version 2.0. See
 [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE) for the license and attribution
