@@ -118,7 +118,6 @@
     spectator: false,
     state: null,
     private: null,
-    chats: [],
     intentionallyClosed: false,
     toastTimer: null,
     countdownInterval: null,
@@ -151,6 +150,13 @@
       "join-button",
       "game-view",
       "room-code",
+      "invite-button",
+      "invite",
+      "invite-code",
+      "invite-qr",
+      "invite-link",
+      "invite-note",
+      "share-button",
       "copy-room-button",
       "countdown-meta",
       "phase-countdown",
@@ -241,6 +247,7 @@
     const roomFromURL = params.get("room") || "";
     const lastName = safeLocalStorageGet(LAST_NAME_KEY) || "";
 
+    ui.joinView.classList.toggle("invited", /^[A-Za-z0-9_-]{2,48}$/.test(roomFromURL));
     ui.roomId.value = roomFromURL;
     ui.playerName.value = lastName;
     if (!ui.roomId.value) {
@@ -255,6 +262,9 @@
       updateResumeNote();
       ui.playerName.focus();
     });
+    ui.inviteButton.addEventListener("click", openInvite);
+    ui.inviteLink.addEventListener("click", () => ui.inviteLink.select());
+    ui.shareButton.addEventListener("click", shareInvite);
     ui.copyRoomButton.addEventListener("click", copyInviteLink);
     ui.leaveButton.addEventListener("click", leaveRoom);
     ui.readyButton.addEventListener("click", toggleReady);
@@ -309,7 +319,7 @@
     app.spectator = spectator;
     app.state = null;
     app.private = null;
-    app.chats = [];
+    ui.chatList.replaceChildren(element("li", "empty-message", "尚無發言。打破沉默，但別太早暴露自己。"));
     app.intentionallyClosed = false;
     app.settingsDirty = false;
     app.renderedSettingsSignature = "";
@@ -403,9 +413,10 @@
         }
         syncServerClock(envelope.state.server_time);
         app.state = envelope.state;
+        const previousToken = app.private?.reconnect_token;
         app.private = envelope.private || null;
         app.spectator = app.private?.spectator === true;
-        if (app.private?.reconnect_token) {
+        if (app.private?.reconnect_token && app.private.reconnect_token !== previousToken) {
           saveCurrentSession(app.private.reconnect_token);
         }
         enterGameView();
@@ -414,9 +425,7 @@
         break;
       case "chat":
         if (envelope.chat) {
-          app.chats.push(envelope.chat);
-          app.chats = app.chats.slice(-MAX_LOCAL_CHAT_MESSAGES);
-          renderChat();
+          appendChat(envelope.chat);
         }
         break;
       case "error":
@@ -450,8 +459,8 @@
       app.socket = null;
       app.state = null;
       app.private = null;
-      app.chats = [];
       stopCountdown();
+      ui.invite.close();
       ui.gameView.hidden = true;
       ui.joinView.hidden = false;
       ui.roomId.value = app.roomID;
@@ -470,10 +479,10 @@
         app.socket = null;
         app.state = null;
         app.private = null;
-        app.chats = [];
         app.pendingEvents = [];
         stopCountdown();
         stopActivityTimer();
+        ui.invite.close();
         ui.gameView.hidden = true;
         ui.joinView.hidden = false;
         ui.roomId.value = app.roomID;
@@ -556,9 +565,8 @@
     ui.gameView.hidden = false;
     ui.joinButton.disabled = false;
     enableGameInputs();
-    const url = new URL(window.location.href);
-    url.search = new URLSearchParams({ room: app.roomID }).toString();
-    window.history.replaceState(null, "", url);
+    const url = inviteURL();
+    if (window.location.href !== url) window.history.replaceState(null, "", url);
   }
 
   function leaveRoom() {
@@ -571,9 +579,9 @@
     app.socket = null;
     app.state = null;
     app.private = null;
-    app.chats = [];
     app.pendingEvents = [];
     stopCountdown();
+    ui.invite.close();
     ui.gameView.hidden = true;
     ui.joinView.hidden = false;
     ui.roomId.value = app.roomID;
@@ -850,7 +858,6 @@
     renderRoomAdmin();
     renderPhase();
     renderActions();
-    renderChat();
     renderLog();
     startCountdown();
   }
@@ -1220,27 +1227,23 @@
     updateChatAvailability();
   }
 
-  function renderChat() {
-    const items = app.chats.map((message) => {
-      const item = element("li", "chat-message");
-      const avatar = element("span", "player-avatar", initials(message.name));
-      const content = element("div");
-      const header = document.createElement("header");
-      const name = element("strong", "", message.name + (message.player_id === app.playerID ? "（你）" : ""));
-      const time = element("time", "", formatTime(message.sent_at));
-      time.dateTime = message.sent_at;
-      header.append(name, time);
-      content.append(header, element("p", "", message.message));
-      item.append(avatar, content);
-      return item;
-    });
-
-    if (items.length === 0) {
-      ui.chatList.replaceChildren(element("li", "empty-message", "尚無發言。打破沉默，但別太早暴露自己。"));
-      return;
-    }
-    ui.chatList.replaceChildren(...items);
-    ui.chatList.scrollTop = ui.chatList.scrollHeight;
+  function appendChat(message) {
+    const list = ui.chatList;
+    const atBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 24;
+    list.querySelector(".empty-message")?.remove();
+    const item = element("li", "chat-message");
+    const avatar = element("span", "player-avatar", initials(message.name));
+    const content = element("div");
+    const header = document.createElement("header");
+    const name = element("strong", "", message.name + (message.player_id === app.playerID ? "（你）" : ""));
+    const time = element("time", "", formatTime(message.sent_at));
+    time.dateTime = message.sent_at;
+    header.append(name, time);
+    content.append(header, element("p", "", message.message));
+    item.append(avatar, content);
+    list.append(item);
+    if (list.childElementCount > MAX_LOCAL_CHAT_MESSAGES) list.firstElementChild.remove();
+    if (atBottom) list.scrollTop = list.scrollHeight;
   }
 
   function renderLog() {
@@ -1475,12 +1478,52 @@
     return app.private?.available?.includes(eventType) === true;
   }
 
-  function copyInviteLink() {
-    const url = new URL(window.location.href);
-    url.search = new URLSearchParams({ room: app.roomID }).toString();
-    navigator.clipboard.writeText(url.toString())
-      .then(() => showToast("邀請連結已複製。"))
-      .catch(() => showToast("無法存取剪貼簿，請直接複製網址列。", true));
+  function inviteURL() {
+    const url = new URL(window.location.pathname, window.location.origin);
+    url.searchParams.set("room", app.roomID);
+    return url.href;
+  }
+
+  async function openInvite() {
+    const url = inviteURL();
+    ui.inviteLink.value = url;
+    ui.inviteCode.textContent = app.roomID;
+    ui.shareButton.hidden = typeof navigator.share !== "function";
+    ui.inviteNote.textContent = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
+      ? "這是本機網址。其他裝置請使用可連線的網址開啟遊戲。"
+      : "";
+    ui.inviteQr.hidden = true;
+    ui.invite.showModal();
+    try {
+      const { default: qrcode } = await import("./vendor/qrcode.mjs");
+      if (!ui.invite.open || ui.inviteLink.value !== url) return;
+      const qr = qrcode(0, "M");
+      qr.addData(url);
+      qr.make();
+      ui.inviteQr.src = qr.createDataURL(6);
+      ui.inviteQr.hidden = false;
+    } catch {
+      ui.inviteNote.textContent = "QR Code 暫時無法顯示，請改用連結。";
+    }
+  }
+
+  async function copyInviteLink() {
+    try {
+      await navigator.clipboard.writeText(ui.inviteLink.value);
+      ui.inviteNote.textContent = "邀請連結已複製。";
+    } catch {
+      ui.inviteLink.focus();
+      ui.inviteLink.select();
+      ui.inviteNote.textContent = "已選取連結，請手動複製。";
+    }
+  }
+
+  async function shareInvite() {
+    try {
+      await navigator.share({ title: "午夜議會", url: ui.inviteLink.value });
+    } catch (error) {
+      if (error.name !== "AbortError") ui.inviteNote.textContent = "分享失敗，請改用複製連結。";
+    }
   }
 
   function setConnection(state, label) {

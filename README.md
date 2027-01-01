@@ -227,7 +227,7 @@ The root route serves a responsive Traditional Chinese game interface embedded i
 
 The client supports:
 
-- room creation and invitation links
+- room creation, local QR codes, native sharing and copyable invitation links
 - player or spectator join
 - player readiness, owner administration, and same-room rematches
 - public game-setting summary and owner-only preset/custom editor

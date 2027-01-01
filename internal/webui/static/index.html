@@ -53,7 +53,7 @@
           <form id="join-form" novalidate>
             <label for="room-id">房間代號</label>
             <div class="field-with-action">
-              <input id="room-id" name="room" type="text" maxlength="48" autocomplete="off" placeholder="例如：moon-2049" required>
+              <input id="room-id" name="room" type="text" maxlength="48" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="例如：moon-2049" required>
               <button id="random-room-button" class="icon-button" type="button" aria-label="產生隨機房間代號" title="產生隨機房間代號">✦</button>
             </div>
 
@@ -86,7 +86,7 @@
             <p class="eyebrow">COUNCIL CHAMBER</p>
             <div class="room-title-line">
               <h1>房間 <span id="room-code">—</span></h1>
-              <button id="copy-room-button" class="text-button" type="button">複製邀請連結</button>
+              <button id="invite-button" class="text-button" type="button" aria-haspopup="dialog">邀請朋友</button>
             </div>
           </div>
           <div class="room-meta">
@@ -353,6 +353,20 @@
         </div>
       </section>
     </main>
+
+    <dialog id="invite" aria-labelledby="invite-title">
+      <form method="dialog"><button class="ghost-button" aria-label="關閉邀請">×</button></form>
+      <h2 id="invite-title">邀請朋友</h2>
+      <p>掃描 QR Code，輸入名字就能加入。</p>
+      <img id="invite-qr" alt="加入議會的 QR Code" hidden>
+      <strong id="invite-code"></strong>
+      <input id="invite-link" aria-label="房間邀請連結" readonly>
+      <div class="invite-actions">
+        <button id="copy-room-button" class="secondary-button" type="button">複製連結</button>
+        <button id="share-button" class="primary-button" type="button">分享</button>
+      </div>
+      <small id="invite-note" role="status"></small>
+    </dialog>
 
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   </body>

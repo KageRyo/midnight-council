@@ -13,6 +13,7 @@ internal/webui/
 └── static/
     ├── index.html         semantic application structure
     ├── app.css            desktop and mobile presentation
+    ├── vendor/qrcode.mjs  lazy-loaded QR encoder (see NOTICE)
     └── app.js             WebSocket client and state rendering
 ```
 
@@ -28,6 +29,10 @@ internal/webui/
 The browser UI limits room IDs to 2–48 ASCII letters, digits, hyphens, or underscores. Display names are limited to 32 JavaScript characters; the server still performs its own required-field validation.
 
 Invitation links use `?room={room_id}`. They include only the public room ID and never contain a player ID or reconnect token.
+
+Choose **邀請朋友** to show a QR code, copy the link or open the system share sheet when available. The browser generates the code locally. If clipboard access is unavailable, the link is selected for manual copying. A phone needs a reachable host. A localhost URL only works on the device running the server.
+
+On small screens an invitation opens directly on the join form. The guest still chooses a name and confirms entry.
 
 ## Rendering Rules
 
