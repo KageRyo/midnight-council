@@ -44,7 +44,7 @@ Every client event is one text frame containing exactly one JSON object. Unknown
 | `set_player_limit` | `max_players` integer | — | Owner sets the player cap from 2 through 20 while waiting or after a game |
 | `set_game_preset` | `preset` string | — | Owner applies `STANDARD`, `QUICK`, `BEGINNER`, `ADVANCED`, or `MINIMAL` |
 | `set_game_settings` | all setting fields | — | Owner replaces the complete custom game configuration |
-| `presence` | `afk` boolean | — | Publish the participant's current AFK signal |
+| `presence` | `afk` boolean | — | Publish changes to the participant’s AFK signal |
 | `return_to_waiting` | — | — | Owner resets an active or finished room for a rematch |
 
 Examples and the current event schema are in `README.md` and `docs/websocket-client-event.schema.json`.
@@ -160,6 +160,8 @@ Sequenced events receive a connection-private acknowledgement:
 Malformed client events and invalid room actions produce an error envelope for that connection. A failed initial join is followed by WebSocket close code `1008`; short public errors are also used as the close reason. Being kicked sends `removed from room by the owner` and closes the socket. A newer valid connection for the same seat similarly sends `connection replaced by a newer session` and closes the older socket. Errors from other later game events do not normally close the socket.
 
 ### Reliable replay and disconnect semantics
+
+An unchanged `presence` signal still receives its sequence acknowledgement, but does not trigger a new room snapshot.
 
 The server stores the greatest successfully applied client sequence per player or spectator identity. A repeated sequence is acknowledged as `duplicate` without repeating chat, readiness, presence, or game actions. Sequence values are a deduplication cursor, not authentication; the reconnect token still authorizes the seat.
 

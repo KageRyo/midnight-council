@@ -517,11 +517,17 @@ func (s *State) applyReady(event Event) (*Envelope, error) {
 
 func (s *State) applyPresence(event Event) (*Envelope, error) {
 	if player, ok := s.players[event.PlayerID]; ok {
+		if player.AFK == event.AFK {
+			return nil, nil
+		}
 		player.AFK = event.AFK
 		s.touch(event.At)
 		return stateEnvelope(s.Snapshot()), nil
 	}
 	if spectator, ok := s.spectators[event.PlayerID]; ok {
+		if spectator.AFK == event.AFK {
+			return nil, nil
+		}
 		spectator.AFK = event.AFK
 		s.touch(event.At)
 		return stateEnvelope(s.Snapshot()), nil

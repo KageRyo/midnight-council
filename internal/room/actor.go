@@ -106,14 +106,10 @@ func (a *Actor) SubscribeConnection(ctx context.Context, playerID string) (<-cha
 		return nil, "", nil, ctx.Err()
 	}
 
-	var sub subscription
-	select {
-	case sub = <-reply:
-	case <-a.done:
-		return nil, "", nil, ErrRoomClosed
-	case <-ctx.Done():
-		return nil, "", nil, ctx.Err()
-	}
+	// Once the actor accepts the command it always sends a buffered reply.
+	// Take ownership even if cancellation races with the reply, or the room
+	// will retain an unread subscription and never become idle.
+	sub := <-reply
 
 	done := func(permanent bool) {
 		select {
@@ -122,6 +118,10 @@ func (a *Actor) SubscribeConnection(ctx context.Context, playerID string) (<-cha
 		}
 	}
 
+	if err := ctx.Err(); err != nil {
+		done(false)
+		return nil, "", nil, err
+	}
 	return sub.events, sub.id, done, nil
 }
 
@@ -227,6 +227,7 @@ func (a *Actor) run(state *State, idleTimeout time.Duration, onIdle func(*Actor)
 				resetIdleTimer()
 			}
 		case cmd := <-a.inbox:
+			deadline := state.phaseDeadline
 			switch {
 			case cmd.event != nil:
 				event := *cmd.event
@@ -274,7 +275,9 @@ func (a *Actor) run(state *State, idleTimeout time.Duration, onIdle func(*Actor)
 				}
 			}
 			resetIdleTimer()
-			resetPhaseTimer()
+			if !deadline.Equal(state.phaseDeadline) {
+				resetPhaseTimer()
+			}
 		}
 	}
 }
