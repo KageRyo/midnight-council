@@ -22,7 +22,7 @@ spectator=true
 
 `room_id` must be 2–48 ASCII letters, numbers, hyphens, or underscores. `player_id` accepts that same character set up to 64 bytes. `name` is trimmed and must be valid UTF-8 without control characters, at most 32 runes and 128 bytes. A new player can join only while the room is in `WAITING`; a new spectator can join in any phase. A locked room rejects either kind of new participant. Reconnects are still allowed through a lock and always require the exact reconnect token plus the same player-versus-spectator type. When that identity already has an active connection, the newer valid connection replaces it; the old socket receives `connection replaced by a newer session` and policy close code `1008`.
 
-The prototype sends the reconnect token as a query parameter. Deployments must avoid logging raw query strings and should use TLS so WebSocket connections use `wss://`.
+The client sends the reconnect token in the query string. Use TLS (`wss://`) and keep raw query strings out of logs so the token stays private.
 
 ## Client Events
 
@@ -44,7 +44,7 @@ Every client event is one text frame containing exactly one JSON object. Unknown
 | `set_player_limit` | `max_players` integer | — | Owner sets the player cap from 2 through 20 while waiting or after a game |
 | `set_game_preset` | `preset` string | — | Owner applies `STANDARD`, `QUICK`, `BEGINNER`, `ADVANCED`, or `MINIMAL` |
 | `set_game_settings` | all setting fields | — | Owner replaces the complete custom game configuration |
-| `presence` | `afk` boolean | — | Publish the participant's current AFK signal |
+| `presence` | `afk` boolean | — | Publish changes to the participant’s AFK signal |
 | `return_to_waiting` | — | — | Owner resets an active or finished room for a rematch |
 
 Examples and the current event schema are in `README.md` and `docs/websocket-client-event.schema.json`.
@@ -160,6 +160,8 @@ Sequenced events receive a connection-private acknowledgement:
 Malformed client events and invalid room actions produce an error envelope for that connection. A failed initial join is followed by WebSocket close code `1008`; short public errors are also used as the close reason. Being kicked sends `removed from room by the owner` and closes the socket. A newer valid connection for the same seat similarly sends `connection replaced by a newer session` and closes the older socket. Errors from other later game events do not normally close the socket.
 
 ### Reliable replay and disconnect semantics
+
+An unchanged `presence` signal still receives its sequence acknowledgement, but does not trigger a new room snapshot.
 
 The server stores the greatest successfully applied client sequence per player or spectator identity. A repeated sequence is acknowledged as `duplicate` without repeating chat, readiness, presence, or game actions. Sequence values are a deduplication cursor, not authentication; the reconnect token still authorizes the seat.
 

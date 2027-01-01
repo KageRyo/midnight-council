@@ -172,3 +172,29 @@ func readActorStateUntil(t *testing.T, events <-chan Envelope, accept func(*Snap
 		}
 	}
 }
+
+func TestCanceledSubscriptionReleasesAcceptedSlot(t *testing.T) {
+	actor := &Actor{inbox: make(chan command), done: make(chan struct{})}
+	defer actor.close()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	result := make(chan error, 1)
+	go func() {
+		_, _, _, err := actor.SubscribeConnection(ctx, "guest")
+		result <- err
+	}()
+	request := <-actor.inbox
+	cancel()
+	request.subscribe <- subscription{id: "pending", playerID: "guest"}
+	select {
+	case cmd := <-actor.inbox:
+		if cmd.unsubscribe != "pending" || cmd.unsubscribePermanent {
+			t.Fatalf("wrong cleanup: %+v", cmd)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("accepted subscription leaked after cancellation")
+	}
+	if err := <-result; err != context.Canceled {
+		t.Fatalf("got %v, want cancellation", err)
+	}
+}

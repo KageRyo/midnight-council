@@ -46,7 +46,7 @@ Keep the reverse proxy's request/body limits, WebSocket connection limits, and I
 
 ## Container PaaS deployment
 
-This runbook uses [Render's Docker web service](https://render.com/docs/docker) as a concrete example. It also applies to another container PaaS that builds the root `Dockerfile`, injects `PORT`, supports WebSockets, and provides an HTTPS public URL.
+These steps use [Render's Docker web service](https://render.com/docs/docker). Other hosts need to build the root `Dockerfile`, set `PORT`, support WebSockets and provide HTTPS.
 
 ### Create the service
 
@@ -96,7 +96,7 @@ These limits protect one process. Distributed deployment and account-scoped prot
 
 ## Load-test harness
 
-`cmd/loadtest` is a Go WebSocket client that creates rooms, maintains real connections, and optionally sends one presence and chat event per connection. It reports connection success, failures, and p50/p95 dial latency.
+`cmd/loadtest` is a Go WebSocket client that creates rooms, maintains real connections, and optionally sends one presence and chat event per connection. The client waits for a state message for the requested room. It counts rejected admissions, failed writes and disconnects observed before shutdown as failures. The p50/p95 times measure the WebSocket handshake only. The harness does not verify every chat delivery.
 
 For a local 100-room × 10-player run, start the server with matching test limits in one terminal:
 

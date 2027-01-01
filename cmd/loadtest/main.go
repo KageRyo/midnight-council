@@ -15,8 +15,9 @@ import (
 )
 
 type client struct {
-	conn *websocket.Conn
-	done chan struct{}
+	conn        *websocket.Conn
+	done        chan struct{}
+	writeFailed atomic.Bool
 }
 
 type result struct {
@@ -97,7 +98,16 @@ func main() {
 		time.Sleep(*hold)
 	}
 	for _, connectedClient := range connected {
-		close(connectedClient.done)
+		select {
+		case <-connectedClient.done:
+			failed.Add(1)
+		default:
+			if connectedClient.writeFailed.Load() {
+				failed.Add(1)
+			}
+		}
+	}
+	for _, connectedClient := range connected {
 		_ = connectedClient.conn.Close()
 	}
 	log.Printf("closed %d clients; failures=%d", len(connected), failed.Load())
@@ -108,32 +118,51 @@ func main() {
 
 func connect(serverURL *url.URL, roomPrefix string, roomNumber, playerNumber int) (*client, time.Duration, error) {
 	endpoint := *serverURL
-	endpoint.Path = fmt.Sprintf("/ws/rooms/%s-%03d", roomPrefix, roomNumber+1)
+	queryRoom := fmt.Sprintf("%s-%03d", roomPrefix, roomNumber+1)
+	endpoint.Path = "/ws/rooms/" + queryRoom
 	query := endpoint.Query()
 	query.Set("player_id", fmt.Sprintf("load-%03d-%03d", roomNumber+1, playerNumber+1))
 	query.Set("name", fmt.Sprintf("Load %03d/%03d", roomNumber+1, playerNumber+1))
 	endpoint.RawQuery = query.Encode()
 
 	started := time.Now()
-	connection, _, err := websocket.DefaultDialer.Dial(endpoint.String(), nil)
+	connection, response, err := websocket.DefaultDialer.Dial(endpoint.String(), nil)
 	if err != nil {
+		if response != nil {
+			response.Body.Close()
+			err = fmt.Errorf("%w (HTTP %d)", err, response.StatusCode)
+		}
 		return nil, time.Since(started), err
 	}
+	dialTime := time.Since(started)
+	// A successful upgrade may still be followed by a room admission error.
+	var first struct {
+		Type  string `json:"type"`
+		State *struct {
+			RoomID string `json:"room_id"`
+		} `json:"state"`
+	}
+	_ = connection.SetReadDeadline(time.Now().Add(10 * time.Second))
+	if err := connection.ReadJSON(&first); err != nil {
+		connection.Close()
+		return nil, dialTime, err
+	}
+	if first.Type != "state" || first.State == nil || first.State.RoomID != queryRoom {
+		connection.Close()
+		return nil, dialTime, fmt.Errorf("room admission failed (first message: %q)", first.Type)
+	}
+	_ = connection.SetReadDeadline(time.Time{})
 	connected := &client{conn: connection, done: make(chan struct{})}
 	go func() {
 		defer connection.Close()
+		defer close(connected.done)
 		for {
 			if _, _, err := connection.ReadMessage(); err != nil {
 				return
 			}
-			select {
-			case <-connected.done:
-				return
-			default:
-			}
 		}
 	}()
-	return connected, time.Since(started), nil
+	return connected, dialTime, nil
 }
 
 func exerciseEvents(clients []*client) {
@@ -142,8 +171,14 @@ func exerciseEvents(clients []*client) {
 		group.Add(1)
 		go func(connectedClient *client) {
 			defer group.Done()
-			_ = connectedClient.conn.WriteJSON(map[string]any{"type": "presence", "afk": false})
-			_ = connectedClient.conn.WriteJSON(map[string]any{"type": "chat", "message": "load check"})
+			_ = connectedClient.conn.SetWriteDeadline(time.Now().Add(10 * time.Second))
+			if err := connectedClient.conn.WriteJSON(map[string]any{"type": "presence", "afk": false}); err != nil {
+				connectedClient.writeFailed.Store(true)
+				return
+			}
+			if err := connectedClient.conn.WriteJSON(map[string]any{"type": "chat", "message": "load check"}); err != nil {
+				connectedClient.writeFailed.Store(true)
+			}
 		}(connectedClient)
 	}
 	group.Wait()

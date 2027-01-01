@@ -1,8 +1,12 @@
 # Web Client
 
-The web client is a responsive single-page interface served by the same Go process as the WebSocket API. It is intentionally framework-free and embedded in the executable, so local development and deployment do not require Node.js or a separate static-file server.
+The Go executable serves the responsive web client and WebSocket API. The client uses no framework. You can run the game without Node.js or a separate file server.
 
 For colors, type, components, and other visual rules, see [`DESIGN.md`](../DESIGN.md).
+
+## Sharing a phone at the table
+
+Tap 遮住 before putting your phone face up. Switching apps mid-game also hides the table. The clock keeps running. The cover and invite QR stay open when roles are dealt or the phase changes. Leaving mid-game deletes the reconnect token, so the game asks first.
 
 ## Source Layout
 
@@ -11,8 +15,10 @@ internal/webui/
 ├── handler.go             embedded asset HTTP handler
 ├── handler_test.go        routing and response-header tests
 └── static/
+    ├── council.webp       original cover and phase art
     ├── index.html         semantic application structure
     ├── app.css            desktop and mobile presentation
+    ├── vendor/qrcode.mjs  lazy-loaded QR encoder (see NOTICE)
     └── app.js             WebSocket client and state rendering
 ```
 
@@ -28,6 +34,17 @@ internal/webui/
 The browser UI limits room IDs to 2–48 ASCII letters, digits, hyphens, or underscores. Display names are limited to 32 JavaScript characters; the server still performs its own required-field validation.
 
 Invitation links use `?room={room_id}`. They include only the public room ID and never contain a player ID or reconnect token.
+
+Choose **邀請朋友** to show a QR code, copy the link or open the system share sheet when available. The browser generates the code locally. If clipboard access is unavailable, the link is selected for manual copying. A phone needs a reachable host. A localhost URL only works on the device running the server.
+
+On small screens an invitation opens directly on the join form. The guest still chooses a name and confirms entry.
+
+## Room controls
+
+Open **玩法說明** for the rules. **設定** shows the current preset and the
+controls available to the room owner, including the rematch action. On
+phones, use **對局**, **玩家**, **聊天**, and **紀錄** to jump between
+sections. These controls leave the invitation URL unchanged.
 
 ## Rendering Rules
 

@@ -21,77 +21,65 @@
     VILLAGER: {
       name: "平民",
       symbol: "◇",
-      description: "觀察言行、參與表決，與議會一同找出殺手。",
+      description: "找出殺手，投票讓他出局。",
     },
     KILLER: {
       name: "殺手",
       symbol: "◆",
-      description: "每晚選擇一名目標，讓殺手陣營控制議會。",
+      description: "每晚選一個人下手。場上至少一半的人是殺手就贏了。",
     },
     DETECTIVE: {
       name: "偵探",
       symbol: "◉",
-      description: "每晚查驗一名玩家，結果只有你能看見。",
+      description: "每晚查一個人的身分，只有你看得到結果。",
     },
     DOCTOR: {
       name: "醫生",
       symbol: "✚",
-      description: "每晚保護一名玩家，也可以選擇保護自己。",
+      description: "每晚保護一個人，也可以保護自己。",
     },
     ESCORT: {
       name: "阻擋者",
       symbol: "⊘",
-      description: "每晚阻擋一名玩家，使該玩家當晚提交的角色行動失效。",
+      description: "每晚選一個人，讓對方的夜間行動失效。",
     },
     SHOOTER: {
       name: "槍手",
       symbol: "✦",
-      description: "白天可開槍一次，使一名存活玩家立即出局。",
+      description: "白天可以開槍，讓一個人立刻出局。每局限一次。",
     },
   };
 
   const phases = {
     WAITING: {
       label: "等待中",
-      kicker: "ASSEMBLING",
-      title: "等待議員就座",
-      description: "所有非房主玩家準備完成後，房主即可開始遊戲。",
-      symbol: "◐",
+      title: "等大家入座",
+      description: "等大家準備好，房主就能開局。",
     },
     NIGHT: {
       label: "夜晚",
-      kicker: "NIGHT PHASE",
-      title: "天黑請閉眼",
-      description: "擁有夜間能力的玩家秘密行動；所有行動提交後將立即結算。",
-      symbol: "◑",
+      title: "天黑了",
+      description: "有夜間能力的人可以選目標。大家都行動完就天亮。",
     },
     DAY_DISCUSSION: {
       label: "白天討論",
-      kicker: "OPEN DISCUSSION",
-      title: "晨光下的辯論",
-      description: "檢視昨夜結果、交換線索。房主可提早表決，倒數結束也會自動進入投票。",
-      symbol: "☼",
+      title: "昨晚發生了什麼？",
+      description: "一起討論線索。時間到就投票，房主也能提早開始。",
     },
     DAY_VOTING: {
-      label: "白天表決",
-      kicker: "COUNCIL VOTE",
-      title: "做出你的選擇",
-      description: "所有存活玩家都必須投票或棄權；倒數結束時，尚未投票者會自動棄權。",
-      symbol: "⌁",
+      label: "白天投票",
+      title: "你懷疑誰？",
+      description: "還沒出局的人都能投票，逾時算棄權。",
     },
     LAST_WORDS: {
       label: "遺言",
-      kicker: "LAST WORDS",
-      title: "最後的陳述",
-      description: "被議會處決的玩家可在倒數結束前留下最後發言，其他人只能聆聽。",
-      symbol: "◒",
+      title: "最後想說什麼？",
+      description: "現在輪到剛出局的人發言。",
     },
     FINISHED: {
       label: "已結束",
-      kicker: "FINAL VERDICT",
-      title: "議會已作出裁決",
-      description: "本局所有身分已公開。房主可返回等待室，在同一房間開始下一局。",
-      symbol: "✦",
+      title: "身分揭曉",
+      description: "所有人的身分都公開了。房主可以到設定裡再開一局。",
     },
   };
 
@@ -101,7 +89,7 @@
     day_started: "天亮了",
     night_eliminated: "昨夜有人出局",
     night_no_elimination: "昨夜無人出局",
-    voting_started: "表決開始",
+    voting_started: "投票開始",
     player_executed: "議會執行處決",
     last_words_started: "遺言開始",
     vote_no_execution: "本輪無人被處決",
@@ -118,7 +106,6 @@
     spectator: false,
     state: null,
     private: null,
-    chats: [],
     intentionallyClosed: false,
     toastTimer: null,
     countdownInterval: null,
@@ -151,13 +138,27 @@
       "join-button",
       "game-view",
       "room-code",
+      "settings",
+      "settings-button",
+      "guide",
+      "guide-button",
+      "invite-button",
+      "invite",
+      "invite-code",
+      "invite-qr",
+      "invite-link",
+      "invite-note",
+      "share-button",
       "copy-room-button",
+      "mobile-clock",
       "countdown-meta",
       "phase-countdown",
       "phase-label",
       "round-label",
       "room-access",
       "room-capacity",
+      "cover",
+      "cover-button",
       "leave-button",
       "life-badge",
       "role-sigil",
@@ -195,7 +196,6 @@
       "owner-transfer-form",
       "owner-transfer-target",
       "return-waiting-button",
-      "room-admin-hint",
       "phase-art",
       "phase-kicker",
       "phase-title",
@@ -216,7 +216,6 @@
       "night-action-hint",
       "discussion-actions",
       "start-vote-button",
-      "discussion-hint",
       "vote-form",
       "vote-target",
       "vote-hint",
@@ -241,6 +240,10 @@
     const roomFromURL = params.get("room") || "";
     const lastName = safeLocalStorageGet(LAST_NAME_KEY) || "";
 
+    ui.joinView.classList.toggle("invited", /^[A-Za-z0-9_-]{2,48}$/.test(roomFromURL));
+    if (ui.joinView.classList.contains("invited")) {
+      ui.joinView.querySelector(".intro").hidden = true;
+    }
     ui.roomId.value = roomFromURL;
     ui.playerName.value = lastName;
     if (!ui.roomId.value) {
@@ -255,7 +258,25 @@
       updateResumeNote();
       ui.playerName.focus();
     });
+    ui.guideButton.addEventListener("click", () => ui.guide.showModal());
+    ui.settingsButton.addEventListener("click", () => {
+      ui.settings.showModal();
+      ui.settings.scrollTop = 0;
+    });
+    ui.inviteButton.addEventListener("click", openInvite);
+    ui.inviteLink.addEventListener("click", () => ui.inviteLink.select());
+    ui.shareButton.addEventListener("click", shareInvite);
     ui.copyRoomButton.addEventListener("click", copyInviteLink);
+    document.querySelector(".shortcuts").addEventListener("click", (event) => {
+      const link = event.target.closest("a");
+      if (!link) return;
+      event.preventDefault();
+      const section = document.querySelector(link.hash);
+      section.tabIndex = -1;
+      section.focus({ preventScroll: true });
+      section.scrollIntoView({ block: "start" });
+    });
+    ui.coverButton.addEventListener("click", () => ui.cover.showModal());
     ui.leaveButton.addEventListener("click", leaveRoom);
     ui.readyButton.addEventListener("click", toggleReady);
     ui.startGameButton.addEventListener("click", () => sendEvent({ type: "start_game" }));
@@ -291,12 +312,12 @@
     const playerName = ui.playerName.value.trim();
 
     if (!/^[A-Za-z0-9_-]{2,48}$/.test(roomID)) {
-      showJoinError("房間代號限用 2–48 個英文字母、數字、連字號或底線。");
+      showJoinError("房號限用 2–48 個英文字母、數字、連字號或底線。");
       ui.roomId.focus();
       return;
     }
     if (!playerName || playerName.length > 32) {
-      showJoinError("請輸入 1–32 個字元的議員名稱。");
+      showJoinError("請輸入 1–32 個字元的暱稱。");
       ui.playerName.focus();
       return;
     }
@@ -309,7 +330,7 @@
     app.spectator = spectator;
     app.state = null;
     app.private = null;
-    app.chats = [];
+    ui.chatList.replaceChildren(element("li", "empty-message", "還沒有人發言。"));
     app.intentionallyClosed = false;
     app.settingsDirty = false;
     app.renderedSettingsSignature = "";
@@ -377,7 +398,7 @@
     });
     socket.addEventListener("error", () => {
       if (app.socket === socket && !app.state && app.reconnectAttempt === 0) {
-        showJoinError("無法連接遊戲伺服器，請稍後再試。");
+        showJoinError("連不上伺服器，請稍後再試。");
       }
     });
     socket.addEventListener("close", (event) => {
@@ -392,7 +413,7 @@
     try {
       envelope = JSON.parse(event.data);
     } catch {
-      showToast("收到無法解析的伺服器訊息。", true);
+      showToast("看不懂伺服器傳來的資料，請重新整理。", true);
       return;
     }
 
@@ -401,22 +422,27 @@
         if (!envelope.state) {
           return;
         }
+        if (app.state && app.state.phase !== envelope.state.phase) {
+          // Keep a shared QR code or covered table private through the deal.
+          ui.guide.close();
+          ui.settings.close();
+        }
         syncServerClock(envelope.state.server_time);
         app.state = envelope.state;
+        const previousToken = app.private?.reconnect_token;
         app.private = envelope.private || null;
         app.spectator = app.private?.spectator === true;
-        if (app.private?.reconnect_token) {
+        if (app.private?.reconnect_token && app.private.reconnect_token !== previousToken) {
           saveCurrentSession(app.private.reconnect_token);
         }
         enterGameView();
+        coverHiddenGame();
         render();
         scheduleActivityTimer();
         break;
       case "chat":
         if (envelope.chat) {
-          app.chats.push(envelope.chat);
-          app.chats = app.chats.slice(-MAX_LOCAL_CHAT_MESSAGES);
-          renderChat();
+          appendChat(envelope.chat);
         }
         break;
       case "error":
@@ -426,7 +452,7 @@
         handleEventAck(envelope.ack);
         break;
       default:
-        showToast("收到不支援的伺服器訊息。", true);
+        showToast("這個版本不支援伺服器傳來的訊息。", true);
     }
   }
 
@@ -438,6 +464,7 @@
       setConnection("offline", "連線已被較新的分頁取代");
       disableGameInputs();
       ui.leaveButton.disabled = true;
+      closeDialogs();
       showToast(translated, true);
       return;
     }
@@ -450,8 +477,8 @@
       app.socket = null;
       app.state = null;
       app.private = null;
-      app.chats = [];
       stopCountdown();
+      closeDialogs();
       ui.gameView.hidden = true;
       ui.joinView.hidden = false;
       ui.roomId.value = app.roomID;
@@ -470,10 +497,10 @@
         app.socket = null;
         app.state = null;
         app.private = null;
-        app.chats = [];
         app.pendingEvents = [];
         stopCountdown();
         stopActivityTimer();
+        closeDialogs();
         ui.gameView.hidden = true;
         ui.joinView.hidden = false;
         ui.roomId.value = app.roomID;
@@ -508,7 +535,7 @@
         disableGameInputs();
         showToast(event.reason ? translateError(event.reason) : "伺服器拒絕重新連線。", true);
       } else {
-        showJoinError(event.reason ? translateError(event.reason) : "伺服器拒絕連線，請檢查房間資料。");
+        showJoinError(event.reason ? translateError(event.reason) : "連線遭拒，請確認房號和暱稱。");
       }
       return;
     }
@@ -517,14 +544,14 @@
     stopCountdown(false);
     if (app.state && getSession(app.roomID)?.reconnectToken) {
       if (app.reconnectAttempt === 0) {
-        showToast("與伺服器的連線已中斷，正在自動重連。", true);
+        showToast("連線中斷，正在重新連線。", true);
       }
       disableGameInputs();
       scheduleReconnect();
     } else if (ui.joinError.hidden) {
       showJoinError(event.reason
         ? translateError(event.reason)
-        : "連線已關閉，請確認房間資料後再試一次。");
+        : "連線已關閉，請確認房號和暱稱再試。");
     }
   }
 
@@ -552,16 +579,21 @@
   }
 
   function enterGameView() {
+    if (!ui.joinView.hidden) window.scrollTo(0, 0);
     ui.joinView.hidden = true;
     ui.gameView.hidden = false;
     ui.joinButton.disabled = false;
     enableGameInputs();
-    const url = new URL(window.location.href);
-    url.search = new URLSearchParams({ room: app.roomID }).toString();
-    window.history.replaceState(null, "", url);
+    const url = inviteURL();
+    if (window.location.href !== url) window.history.replaceState(null, "", url);
+  }
+
+  function playing() {
+    return app.state && !app.spectator && !["WAITING", "FINISHED"].includes(app.state.phase);
   }
 
   function leaveRoom() {
+    if (playing() && !window.confirm("離開後就不能回到原本的座位。確定要離開嗎？")) return;
     app.intentionallyClosed = true;
     app.reconnectBlocked = true;
     clearReconnectTimer();
@@ -571,9 +603,9 @@
     app.socket = null;
     app.state = null;
     app.private = null;
-    app.chats = [];
     app.pendingEvents = [];
     stopCountdown();
+    closeDialogs();
     ui.gameView.hidden = true;
     ui.joinView.hidden = false;
     ui.roomId.value = app.roomID;
@@ -584,13 +616,13 @@
   function sendEvent(payload, quiet = false) {
     if (!app.socket || app.socket.readyState !== WebSocket.OPEN) {
       if (!quiet) {
-        showToast("目前未連線，無法送出操作。", true);
+        showToast("連線中斷，這次操作沒送出。", true);
       }
       return false;
     }
     if (app.pendingEvents.length >= MAX_PENDING_EVENTS) {
       if (!quiet) {
-        showToast("等待伺服器確認的操作過多，請等候連線恢復。", true);
+        showToast("還有太多操作等著確認，請等連線恢復。", true);
       }
       return false;
     }
@@ -638,6 +670,12 @@
     scheduleActivityTimer();
   }
 
+  function coverHiddenGame() {
+    if (document.hidden && playing() && !ui.invite.open && !ui.cover.open) {
+      ui.cover.showModal();
+    }
+  }
+
   function handleVisibilityChange() {
     if (!app.state) {
       return;
@@ -645,6 +683,7 @@
     if (!document.hidden) {
       app.lastActivityAt = Date.now();
     }
+    coverHiddenGame();
     app.desiredAFK = document.hidden;
     flushPresence();
     scheduleActivityTimer();
@@ -718,15 +757,15 @@
   function returnToWaiting() {
     const active = !["WAITING", "FINISHED"].includes(app.state.phase);
     const prompt = active
-      ? "確定要中止目前對局並返回等待室嗎？本局進度會被清除。"
-      : "確定要返回等待室並準備下一局嗎？";
+      ? "要結束這局，回到等待室嗎？這局的進度會清除。"
+      : "要回到等待室再開一局嗎？";
     if (window.confirm(prompt)) {
       sendEvent({ type: "return_to_waiting" });
     }
   }
 
   function kickParticipant(participantID, participantName) {
-    if (window.confirm(`確定要將 ${participantName} 移出房間嗎？`)) {
+    if (window.confirm(`要把 ${participantName} 移出房間嗎？`)) {
       sendEvent({ type: "kick_participant", target_id: participantID });
     }
   }
@@ -747,15 +786,15 @@
     const minimumPlayers = integerInput(ui.settingMinimumPlayers);
     const killers = integerInput(ui.settingKillers);
     if ([nightSeconds, discussionSeconds, votingSeconds, lastWordsSeconds].some((value) => value < 1 || value > 3600)) {
-      showToast("每個階段必須介於 1 秒到 1 小時。", true);
+      showToast("每個階段最短 1 秒，最長 1 小時。", true);
       return;
     }
     if (minimumPlayers < 2 || minimumPlayers > 20) {
-      showToast("最低玩家人數必須介於 2 到 20。", true);
+      showToast("開局人數下限請填 2 到 20。", true);
       return;
     }
     if (killers !== 1) {
-      showToast("目前規則固定使用一名殺手。", true);
+      showToast("每局固定一名殺手。", true);
       return;
     }
 
@@ -798,7 +837,7 @@
   function submitNightAction(event) {
     event.preventDefault();
     if (!ui.nightTarget.value) {
-      showToast("請先選擇夜間行動目標。", true);
+      showToast("請先選一個人。", true);
       return;
     }
     sendEvent({ type: "night_action", target_id: ui.nightTarget.value });
@@ -817,11 +856,11 @@
     event.preventDefault();
     const targetID = ui.shootTarget.value;
     if (!targetID) {
-      showToast("請先選擇射擊目標。", true);
+      showToast("請先選擇要對誰開槍。", true);
       return;
     }
     const target = playerByID(targetID);
-    if (!window.confirm(`確定要對 ${target?.name || "這名玩家"} 開槍嗎？這項操作無法撤銷。`)) {
+    if (!window.confirm(`確定要對 ${target?.name || "這名玩家"} 開槍嗎？開槍後不能反悔。`)) {
       return;
     }
     sendEvent({ type: "shoot", target_id: targetID });
@@ -850,7 +889,6 @@
     renderRoomAdmin();
     renderPhase();
     renderActions();
-    renderChat();
     renderLog();
     startCountdown();
   }
@@ -871,7 +909,7 @@
       ui.roleSigil.dataset.role = "SPECTATOR";
       ui.roleSigil.textContent = "◌";
       ui.roleName.textContent = "旁觀者";
-      ui.roleDescription.textContent = "你不佔玩家席次，也不會取得角色或參與遊戲行動。";
+      ui.roleDescription.textContent = "你只能看公開資訊，不能投票。";
       ui.investigationBlock.hidden = true;
       ui.investigationList.replaceChildren();
       return;
@@ -885,7 +923,7 @@
     ui.roleSigil.dataset.role = app.private?.role || "UNKNOWN";
     ui.roleSigil.textContent = role?.symbol || "?";
     ui.roleName.textContent = role?.name || "尚未揭曉";
-    ui.roleDescription.textContent = role?.description || "遊戲開始後，身分將只對你顯示。";
+    ui.roleDescription.textContent = role?.description || "開局後，只有你看得到自己的身分。";
 
     const investigations = app.private?.investigations || [];
     ui.investigationBlock.hidden = investigations.length === 0;
@@ -1000,7 +1038,7 @@
       settingSummaryItem("夜／討論／投票／遺言", `${formatRuleDuration(settings.night_duration)}／${formatRuleDuration(settings.day_discussion_duration)}／${formatRuleDuration(settings.day_voting_duration)}／${formatRuleDuration(settings.last_words_duration)}`),
       settingSummaryItem("最低人數", `${settings.minimum_players} 人`),
       settingSummaryItem("角色組合", enabledRoles.join("、")),
-      settingSummaryItem("死亡身分", settings.reveal_roles_on_death ? "立即公開" : "結算時公開"),
+      settingSummaryItem("出局後的身分", settings.reveal_roles_on_death ? "立即公開" : "結算時公開"),
     );
 
     const isOwner = isCurrentOwner();
@@ -1027,8 +1065,8 @@
 
     updateSettingsFieldAvailability();
     ui.gameSettingsHint.textContent = ["WAITING", "FINISHED"].includes(app.state.phase)
-      ? "變更設定會取消所有非房主玩家的準備狀態。目前固定一名殺手；特殊角色依序加入，剩餘席次自動成為平民。"
-      : "遊戲設定只能在等待室或結算後修改。";
+      ? "改設定後，其他玩家要重新按「準備」。每局一名殺手，分完特殊角色後，其餘都是平民。"
+      : "這局結束後才能改設定。";
   }
 
   function populateGameSettingsForm(settings) {
@@ -1092,19 +1130,16 @@
 
     ui.returnWaitingButton.hidden = app.state.phase === "WAITING";
     ui.returnWaitingButton.textContent = app.state.phase === "FINISHED" ? "返回等待室，再來一局" : "中止對局並返回等待室";
-    ui.roomAdminHint.textContent = phaseAllowsRosterChanges
-      ? "等待或結算階段可調整席次與移除參與者。"
-      : "對局進行中仍可鎖房、轉移房主或返回等待室。";
   }
 
   function renderPhase() {
     const phase = phases[app.state.phase] || phases.WAITING;
     ui.phaseLabel.textContent = phase.label;
-    ui.phaseKicker.textContent = app.state.round > 0 ? `ROUND ${app.state.round} · ${phase.kicker}` : phase.kicker;
+    ui.phaseKicker.textContent = app.state.round > 0 ? `第 ${app.state.round} 輪・${phase.label}` : phase.label;
     ui.phaseTitle.textContent = phase.title;
     ui.phaseDescription.textContent = phase.description;
     ui.phaseArt.dataset.phase = app.state.phase;
-    ui.phaseArt.querySelector(".phase-symbol").textContent = phase.symbol;
+    ui.gameView.dataset.phase = app.state.phase;
 
     const result = app.state.result;
     ui.resultPanel.hidden = !result;
@@ -1113,8 +1148,8 @@
       ui.resultIcon.textContent = villagersWon ? "✦" : "◆";
       ui.resultTitle.textContent = villagersWon ? "議會陣營獲勝" : "殺手陣營獲勝";
       ui.resultReason.textContent = result.reason === "all_killers_eliminated"
-        ? "所有殺手都已被淘汰。"
-        : "殺手已控制半數以上的存活席次。";
+        ? "所有殺手都出局了。"
+        : "場上至少一半的人是殺手。";
     }
   }
 
@@ -1131,8 +1166,8 @@
 
     if (app.private?.spectator) {
       ui.phaseDescription.textContent = ["WAITING", "FINISHED"].includes(phase)
-        ? "你正以旁觀者身分留在房間，可閱讀公開資訊與參與公開聊天。"
-        : "你正在旁觀本局；遊戲進行中無法執行動作或在公開頻道發言。";
+        ? "旁觀時也能聊天。"
+        : "這局結束後，旁觀的人才能發言。";
       updateChatAvailability();
       return;
     }
@@ -1148,13 +1183,13 @@
         const everyoneReady = nonOwners.every((player) => player.ready);
         ui.startGameButton.disabled = !enoughPlayers || !everyoneReady;
         ui.waitingHint.textContent = !enoughPlayers
-          ? `目前規則至少需要 ${minimumPlayers} 名玩家。分享邀請連結，等待更多議員加入。`
+          ? `還差 ${minimumPlayers - app.state.players.length} 人。`
           : everyoneReady
-            ? "所有人都已準備，可以開始遊戲。"
-            : "等待所有非房主玩家完成準備。";
+            ? "大家都準備好了。"
+            : "還有人沒按準備。";
       } else if (self) {
-        ui.readyButton.textContent = self.ready ? "取消準備" : "我已準備";
-        ui.waitingHint.textContent = self.ready ? "已準備，等待房主開始遊戲。" : "準備完成後通知房主。";
+        ui.readyButton.textContent = self.ready ? "取消準備" : "準備好了";
+        ui.waitingHint.textContent = self.ready ? "你準備好了，等房主開局。" : "";
       }
       updateChatAvailability();
       return;
@@ -1176,20 +1211,17 @@
         return role === "DOCTOR" || player.id !== app.playerID;
       });
       ui.nightActionHint.textContent = app.private?.action_required
-        ? "你的行動尚未提交；倒數結束時將自動跳過。"
-        : "行動已提交；夜晚結算前仍可變更目標。";
+        ? "逾時會自動跳過。"
+        : "已送出，天亮前還能改。";
     } else if (phase === "NIGHT" && app.private?.alive) {
-      ui.phaseDescription.textContent = "你在今晚沒有指定行動。等待其他角色完成秘密行動。";
+      ui.phaseDescription.textContent = "今晚不用行動，等天亮就好。";
     } else if (phase === "NIGHT") {
-      ui.phaseDescription.textContent = "你已出局，請等待存活玩家完成夜間行動。";
+      ui.phaseDescription.textContent = "你已出局，等天亮就好。";
     }
 
     if (phase === "DAY_DISCUSSION") {
-      ui.discussionActions.hidden = false;
+      ui.discussionActions.hidden = !isOwner;
       ui.startVoteButton.hidden = !isOwner;
-      ui.discussionHint.textContent = isOwner
-        ? "確認大家討論完畢後可提早表決，否則倒數結束會自動開始。"
-        : "交換線索；房主提早開始或倒數結束後將進入表決。";
     }
 
     if (phase === "DAY_VOTING" && app.private?.can_vote) {
@@ -1197,19 +1229,19 @@
       fillPlayerSelect(ui.voteTarget, (player) => player.alive, true);
       if (app.private.voted_for) {
         ui.voteTarget.value = app.private.voted_for;
-        ui.voteHint.textContent = "表決已送出；結算前仍可改票。";
+        ui.voteHint.textContent = "已投票，開票前還能改。";
       } else {
-        ui.voteHint.textContent = "也可以選擇棄權；倒數結束時尚未投票者會自動棄權。";
+        ui.voteHint.textContent = "";
       }
     } else if (phase === "DAY_VOTING" && !app.private?.alive) {
-      ui.phaseDescription.textContent = "你已出局，無法參與表決。等待存活玩家完成投票。";
+      ui.phaseDescription.textContent = "你已出局，不能投票。";
     }
 
     if (phase === "LAST_WORDS") {
       const speaker = playerByID(app.state.last_words_player_id);
       ui.phaseDescription.textContent = app.state.last_words_player_id === app.playerID
-        ? "你已被議會處決。倒數結束前，公開頻道只接受你的最後發言。"
-        : `${speaker?.name || "被處決者"} 正在留下遺言；其他玩家暫時只能聆聽。`;
+        ? "輪到你留遺言了。倒數結束前，只有你能發言。"
+        : `${speaker?.name || "被處決者"} 正在留遺言，等他說完再聊。`;
     }
 
     if (app.private?.can_shoot && available("shoot")) {
@@ -1220,33 +1252,29 @@
     updateChatAvailability();
   }
 
-  function renderChat() {
-    const items = app.chats.map((message) => {
-      const item = element("li", "chat-message");
-      const avatar = element("span", "player-avatar", initials(message.name));
-      const content = element("div");
-      const header = document.createElement("header");
-      const name = element("strong", "", message.name + (message.player_id === app.playerID ? "（你）" : ""));
-      const time = element("time", "", formatTime(message.sent_at));
-      time.dateTime = message.sent_at;
-      header.append(name, time);
-      content.append(header, element("p", "", message.message));
-      item.append(avatar, content);
-      return item;
-    });
-
-    if (items.length === 0) {
-      ui.chatList.replaceChildren(element("li", "empty-message", "尚無發言。打破沉默，但別太早暴露自己。"));
-      return;
-    }
-    ui.chatList.replaceChildren(...items);
-    ui.chatList.scrollTop = ui.chatList.scrollHeight;
+  function appendChat(message) {
+    const list = ui.chatList;
+    const atBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 24;
+    list.querySelector(".empty-message")?.remove();
+    const item = element("li", "chat-message");
+    const avatar = element("span", "player-avatar", initials(message.name));
+    const content = element("div");
+    const header = document.createElement("header");
+    const name = element("strong", "", message.name + (message.player_id === app.playerID ? "（你）" : ""));
+    const time = element("time", "", formatTime(message.sent_at));
+    time.dateTime = message.sent_at;
+    header.append(name, time);
+    content.append(header, element("p", "", message.message));
+    item.append(avatar, content);
+    list.append(item);
+    if (list.childElementCount > MAX_LOCAL_CHAT_MESSAGES) list.firstElementChild.remove();
+    if (atBottom) list.scrollTop = list.scrollHeight;
   }
 
   function renderLog() {
     const logs = app.state.log || [];
     if (logs.length === 0) {
-      ui.eventLog.replaceChildren(element("li", "empty-message", "遊戲事件將記錄於此。"));
+      ui.eventLog.replaceChildren(element("li", "empty-message", "還沒有紀錄。"));
       return;
     }
 
@@ -1276,7 +1304,7 @@
       case "night_no_elimination":
         return "所有人都迎來了早晨";
       case "voting_started":
-        return `${playerName || "房主"} 宣布開始表決`;
+        return `${playerName || "房主"} 宣布開始投票`;
       case "player_executed":
         return `${targetName || "一名玩家"} 遭議會處決`;
       case "last_words_started":
@@ -1286,7 +1314,7 @@
       case "shooter_fired":
         return `${playerName || "槍手"} 對 ${targetName || "一名玩家"} 開槍`;
       case "phase_timed_out":
-        return `${phases[entry.phase]?.label || "目前階段"}倒數結束，伺服器已自動推進`;
+        return `${phases[entry.phase]?.label || "目前階段"}時間到，自動進入下一階段`;
       case "game_finished":
         return entry.winner === "VILLAGERS" ? "議會陣營獲勝" : "殺手陣營獲勝";
       default:
@@ -1305,19 +1333,19 @@
     ui.chatMessage.disabled = disabled;
     ui.chatForm.querySelector("button").disabled = disabled;
     ui.chatHint.textContent = ongoing && spectator
-      ? "旁觀者在遊戲結束前無法公開發言。"
+      ? "旁觀的人要等這局結束才能發言。"
       : lastWordsSpeaker
-        ? "這是你的遺言時間；倒數結束後頻道將再次關閉。"
+        ? "請在倒數結束前說完遺言。"
         : lastWords
-          ? "遺言期間只有被處決者可以公開發言。"
+          ? "現在只有剛被票選出局的人能發言。"
           : ongoing && dead
-            ? "出局玩家在遊戲結束前無法公開發言。"
+            ? "你已出局，這局結束後才能發言。"
             : "";
   }
 
   function disableGameInputs() {
     ui.gameView.querySelectorAll("button, input, select").forEach((control) => {
-      if (control !== ui.leaveButton) {
+      if (control !== ui.leaveButton && !control.closest(".dismiss")) {
         control.disabled = true;
       }
     });
@@ -1338,13 +1366,17 @@
     }
 
     ui.countdownMeta.hidden = false;
+    ui.mobileClock.hidden = false;
     const update = () => {
       const remaining = Math.max(0, deadline - (Date.now() + app.serverClockOffset));
-      ui.phaseCountdown.textContent = formatCountdown(remaining);
+      const clock = formatCountdown(remaining);
+      if (ui.phaseCountdown.textContent !== clock) ui.phaseCountdown.textContent = clock;
+      const mobile = ui.phaseLabel.textContent + "　" + clock;
+      if (ui.mobileClock.textContent !== mobile) ui.mobileClock.textContent = mobile;
       switch (true) {
         case remaining <= 0:
           ui.countdownMeta.dataset.urgency = "expired";
-          ui.countdownMeta.title = "時間已到，等待伺服器結算";
+          ui.countdownMeta.title = "時間到，等候結算";
           window.clearInterval(app.countdownInterval);
           app.countdownInterval = null;
           break;
@@ -1354,7 +1386,7 @@
           break;
         default:
           ui.countdownMeta.dataset.urgency = "normal";
-          ui.countdownMeta.title = "伺服器權威階段倒數";
+          ui.countdownMeta.title = "本階段剩餘時間";
       }
     };
 
@@ -1369,6 +1401,7 @@
     app.countdownInterval = null;
     if (hide) {
       ui.countdownMeta.hidden = true;
+      ui.mobileClock.hidden = true;
     } else {
       ui.phaseCountdown.textContent = "--:--";
       ui.countdownMeta.dataset.urgency = "expired";
@@ -1475,12 +1508,56 @@
     return app.private?.available?.includes(eventType) === true;
   }
 
-  function copyInviteLink() {
-    const url = new URL(window.location.href);
-    url.search = new URLSearchParams({ room: app.roomID }).toString();
-    navigator.clipboard.writeText(url.toString())
-      .then(() => showToast("邀請連結已複製。"))
-      .catch(() => showToast("無法存取剪貼簿，請直接複製網址列。", true));
+  function closeDialogs() {
+    for (const dialog of [ui.guide, ui.invite, ui.settings, ui.cover]) dialog.close();
+  }
+
+  function inviteURL() {
+    const url = new URL(window.location.pathname, window.location.origin);
+    url.searchParams.set("room", app.roomID);
+    return url.href;
+  }
+
+  async function openInvite() {
+    const url = inviteURL();
+    ui.inviteLink.value = url;
+    ui.inviteCode.textContent = app.roomID;
+    ui.shareButton.hidden = typeof navigator.share !== "function";
+    ui.inviteNote.textContent = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
+      ? "這個網址只能在本機開啟。請用其他人也能連上的網址邀請朋友。"
+      : "";
+    ui.inviteQr.hidden = true;
+    ui.invite.showModal();
+    try {
+      const { default: qrcode } = await import("./vendor/qrcode.mjs");
+      if (!ui.invite.open || ui.inviteLink.value !== url) return;
+      const qr = qrcode(0, "M");
+      qr.addData(url);
+      qr.make();
+      ui.inviteQr.src = qr.createDataURL(6);
+      ui.inviteQr.hidden = false;
+    } catch {
+      ui.inviteNote.textContent = "QR Code 暫時無法顯示，請改用連結。";
+    }
+  }
+
+  async function copyInviteLink() {
+    try {
+      await navigator.clipboard.writeText(ui.inviteLink.value);
+      ui.inviteNote.textContent = "邀請連結已複製。";
+    } catch {
+      ui.inviteLink.focus();
+      ui.inviteLink.select();
+      ui.inviteNote.textContent = "已選取連結，請自行複製。";
+    }
+  }
+
+  async function shareInvite() {
+    try {
+      await navigator.share({ title: "午夜議會", url: ui.inviteLink.value });
+    } catch (error) {
+      if (error.name !== "AbortError") ui.inviteNote.textContent = "分享失敗，請改用複製連結。";
+    }
   }
 
   function setConnection(state, label) {
@@ -1501,6 +1578,7 @@
 
   function showToast(message, isError = false) {
     window.clearTimeout(app.toastTimer);
+    (document.querySelector("dialog[open]") || document.body).append(ui.toast);
     ui.toast.textContent = message;
     ui.toast.classList.toggle("error", isError);
     ui.toast.hidden = false;
@@ -1511,39 +1589,39 @@
 
   function translateError(message) {
     const translations = [
-      ["reconnect token is required", "這個玩家席次需要重連憑證；已清除本機舊資料，請再加入一次。"],
-      ["reconnect token is invalid", "重連憑證無效；已清除本機舊資料，請再加入一次。"],
-      ["room is not joinable", "遊戲已經開始，目前無法加入新玩家。"],
-      ["room is locked", "房間目前已鎖定，只允許既有席次重連。"],
-      ["room player limit has been reached", "房間的玩家席次已滿。你仍可選擇以旁觀者加入未鎖定的房間。"],
-      ["only the room owner", "只有房主可以執行這項操作。"],
-      ["all non-owner players must be ready", "所有非房主玩家都必須先準備。"],
-      ["not enough players", "玩家人數不足，至少需要兩名玩家。"],
-      ["action is not allowed", "目前階段無法執行這項操作。"],
-      ["player is dead", "你已出局，無法執行這項操作。"],
-      ["only the executed player can speak during last words", "遺言期間只有被處決者可以公開發言。"],
-      ["spectators cannot chat", "旁觀者在對局進行中無法公開發言。"],
-      ["participant type does not match", "保存的席次類型不符；已清除本機舊資料，請重新加入。"],
-      ["participant not found", "這個席次已不存在。"],
-      ["the room owner cannot be kicked", "房主不能移除自己，請先轉移房主。"],
-      ["participants can only be kicked", "只能在等待室或遊戲結束後移除參與者。"],
+      ["reconnect token is required", "找不到原本的座位，請重新加入。"],
+      ["reconnect token is invalid", "原本的座位已失效，請重新加入。"],
+      ["room is not joinable", "已經開局，暫時不能加入。"],
+      ["room is locked", "房主已經鎖房，只有原本的成員能回來。"],
+      ["room player limit has been reached", "房間滿了。如果房主還沒鎖房，可以改成旁觀。"],
+      ["only the room owner", "只有房主能這樣做。"],
+      ["all non-owner players must be ready", "除了房主，其他人都要先按「準備」。"],
+      ["not enough players", "人數不夠，至少要有兩名玩家。"],
+      ["action is not allowed", "現在不能這樣做。"],
+      ["player is dead", "你已出局，不能這樣做。"],
+      ["only the executed player can speak during last words", "現在只有剛被票選出局的人能發言。"],
+      ["spectators cannot chat", "旁觀的人要等這局結束才能發言。"],
+      ["participant type does not match", "這次選的身分和上次不同，請重新加入。"],
+      ["participant not found", "這個座位已經沒了。"],
+      ["the room owner cannot be kicked", "房主不能移除自己，請先把房主交給別人。"],
+      ["participants can only be kicked", "開局前或這局結束後才能請人離開。"],
       ["removed from room by the owner", "你已被房主移出房間。"],
-      ["connection replaced by a newer session", "這個席次已由較新的分頁或裝置接管；本分頁不會再自動重連。"],
-      ["new owner must be a connected seated player", "新房主必須是目前在線的玩家。"],
-      ["player limit is out of range", "玩家上限必須介於 2 到 20。"],
-      ["player limit cannot be below the configured minimum", "玩家上限不能低於遊戲設定的最低人數。"],
-      ["player limit cannot be below", "玩家上限不能低於目前已就座人數。"],
-      ["game preset is invalid", "所選規則預設不存在。"],
-      ["phase duration is invalid", "每個階段必須介於 1 秒到 1 小時，並使用有效時間格式。"],
-      ["minimum players is out of range", "最低玩家人數必須介於 2 到 20。"],
-      ["minimum players cannot exceed", "最低玩家人數不能高於房間玩家上限。"],
-      ["role configuration is invalid", "角色設定不合法：目前固定一名殺手，其他特殊角色各限 0–1 名。"],
-      ["room is already waiting", "房間目前已在等待室。"],
-      ["target is invalid", "所選目標已失效，請重新選擇。"],
-      ["self target is not allowed", "這個能力不能以自己為目標。"],
-      ["message is too long", "訊息超過 500 bytes，請縮短內容。"],
+      ["connection replaced by a newer session", "你已在其他分頁或裝置入座，這裡已斷線。"],
+      ["new owner must be a connected seated player", "只能把房主交給在線的玩家。"],
+      ["player limit is out of range", "玩家上限請填 2 到 20。"],
+      ["player limit cannot be below the configured minimum", "玩家上限不能比開局人數下限少。"],
+      ["player limit cannot be below", "玩家上限不能比已入座的人數少。"],
+      ["game preset is invalid", "找不到這組預設規則。"],
+      ["phase duration is invalid", "請確認時間格式。每個階段最短 1 秒，最長 1 小時。"],
+      ["minimum players is out of range", "開局人數下限請填 2 到 20。"],
+      ["minimum players cannot exceed", "開局人數下限不能超過房間上限。"],
+      ["role configuration is invalid", "每局固定一名殺手，其他特殊角色各可選 0 或 1 名。"],
+      ["room is already waiting", "已經在等待室了。"],
+      ["target is invalid", "這個目標已失效，請重選。"],
+      ["self target is not allowed", "這個能力不能用在自己身上。"],
+      ["message is too long", "訊息超過 500 位元組，請縮短一點。"],
       ["chat event rate limit exceeded", "聊天訊息送得太快，請稍後再試。"],
-      ["game event rate limit exceeded", "操作送得太快，請稍後再試。"],
+      ["game event rate limit exceeded", "操作太快了，請稍後再試。"],
       ["chat message rejected by moderation", "訊息未通過聊天室審核。"],
       ["chat moderation unavailable", "聊天室審核暫時無法使用，請稍後再試。"],
     ];
@@ -1557,7 +1635,7 @@
     ui.joinAsSpectator.disabled = Boolean(session);
     ui.resumeNote.hidden = !session;
     ui.resumeNote.textContent = session
-      ? `找到 ${session.playerName || "先前參與者"} 的${session.spectator ? "旁觀席" : "玩家席次"}重連資料，加入時將嘗試取回原席次。`
+      ? `上次你用「${session.playerName || "訪客"}」加入。入座後會嘗試回到原本的${session.spectator ? "旁觀席" : "座位"}。`
       : "";
     if (session?.playerName && !ui.playerName.value.trim()) {
       ui.playerName.value = session.playerName;

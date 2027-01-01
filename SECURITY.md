@@ -1,6 +1,6 @@
 # Security Policy
 
-Midnight Council is an experimental pre-release project. Security fixes and triage are handled on a best-effort basis, and no hosted service or response-time guarantee is provided by this repository.
+Midnight Council is an experimental pre-release project. Security fixes and triage are handled on a best-effort basis, and the public demo has no uptime or response-time guarantee.
 
 ## Supported versions
 

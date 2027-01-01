@@ -1,6 +1,6 @@
 # Release and maintenance
 
-Midnight Council is an experimental pre-release project. Releases are for local or controlled deployments. There is no hosted service or production support, and the API may change.
+Midnight Council is an experimental pre-release project. Releases are for local or controlled deployments. The [public demo](https://midnight.kageryo.coderyo.com) has no production support. The API may change.
 
 ## Version and GitHub display
 
