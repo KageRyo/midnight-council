@@ -17,6 +17,7 @@ test("four players can complete a private-role game and reset for a rematch", as
 
   try {
     const owner = participants[0];
+    await owner.page.locator("#settings-button").click();
     await owner.page.locator("#game-preset-select").selectOption("MINIMAL");
     await owner.page.locator("#game-preset-select").selectOption("CUSTOM");
     // Keep manually advanced phases comfortably ahead of a busy CI runner.
@@ -28,6 +29,7 @@ test("four players can complete a private-role game and reset for a rematch", as
     await owner.page.locator("#game-settings-submit").click();
     await expect(owner.page.locator("#game-settings-preset-badge")).toHaveText("自訂");
 
+    await owner.page.getByRole("button", { name: "關閉設定" }).click();
     for (const participant of participants.slice(1)) {
       await participant.page.locator("#ready-button").click();
     }
@@ -83,6 +85,7 @@ test("four players can complete a private-role game and reset for a rematch", as
     await expect(owner.page.locator("#phase-label")).toHaveText("遺言");
     await expect(owner.page.locator("#phase-label")).toHaveText("已結束", { timeout: 15_000 });
     owner.page.on("dialog", (dialog) => dialog.accept());
+    await owner.page.locator("#settings-button").click();
     await owner.page.locator("#return-waiting-button").click();
     await expect(owner.page.locator("#phase-label")).toHaveText("等待中");
   } finally {

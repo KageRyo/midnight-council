@@ -3,68 +3,58 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#090d1a">
+    <meta name="theme-color" content="#0b1b1e">
     <meta name="description" content="Midnight Council 即時多人陣營推理遊戲">
     <title>Midnight Council｜午夜議會</title>
     <link rel="stylesheet" href="/app.css">
     <script src="/app.js" defer></script>
   </head>
   <body>
-    <div class="ambient ambient-one" aria-hidden="true"></div>
-    <div class="ambient ambient-two" aria-hidden="true"></div>
-
     <header class="site-header">
-      <a class="brand" href="/" aria-label="Midnight Council 首頁">
-        <span class="brand-mark" aria-hidden="true"><span></span></span>
-        <span>
-          <strong>Midnight Council</strong>
-          <small>午夜議會</small>
-        </span>
+      <a class="brand" href="/" aria-label="午夜議會首頁">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2 44 14V34L24 46 4 34V14Z" fill="none" stroke="currentColor"/><path d="M26 9a15 15 0 1 0 13 19A14 14 0 0 1 26 9M33 10l2 6 5 2-5 1-2 6-2-6-5-1 5-2z" fill="currentColor"/></svg>
+        Midnight Council
       </a>
       <div id="connection-status" class="connection-status" data-state="offline" role="status">
         <span class="status-dot" aria-hidden="true"></span>
         <span id="connection-label">尚未連線</span>
       </div>
+      <button id="guide-button" class="text-button" type="button" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></svg>玩法說明
+      </button>
     </header>
 
     <main>
       <section id="join-view" class="join-view" aria-labelledby="join-title">
-        <div class="hero-copy">
-          <p class="eyebrow">REAL-TIME SOCIAL DEDUCTION</p>
-          <h1 id="join-title">當鐘聲敲響，<br><em>誰還值得相信？</em></h1>
-          <p class="hero-description">
-            進入午夜議會，在夜色中行動、在晨光裡辯論。找出潛伏者，或讓整座議會落入你的掌控。
-          </p>
-          <div class="rule-chips" aria-label="遊戲特色">
-            <span>2+ 位玩家</span>
-            <span>6 種身分</span>
-            <span>即時對局</span>
+        <div class="cover">
+          <div class="cover-title">
+            <h1 id="join-title">午夜議會</h1>
+            <p lang="en">Midnight Council</p>
           </div>
         </div>
-
-        <div class="join-card panel">
-          <div class="panel-heading">
-            <span class="step-number">01</span>
-            <div>
-              <p class="eyebrow">ENTER THE COUNCIL</p>
-              <h2>加入議會</h2>
-            </div>
-          </div>
+        <div class="join-card">
+          <svg class="mask" viewBox="0 0 100 54" aria-hidden="true">
+            <path d="M50 45C42 30 22 48 13 26L5 9Q27 17 50 24Q73 17 95 9L87 26C78 48 58 30 50 45Z" fill="none"/>
+            <path d="M19 21Q33 22 42 31Q25 35 19 21M81 21Q67 22 58 31Q75 35 81 21M50 3L55 12 50 18 45 12Z" fill="currentColor"/>
+            <path d="M29 8L40 16M71 8 60 16M50 27V39" fill="none"/>
+          </svg>
+          <h2>加入房間</h2>
+          <p class="intro">輸入朋友的房號，或用隨機房號開一間。</p>
           <form id="join-form" novalidate>
-            <label for="room-id">房間代號</label>
+            <label for="room-id">房號</label>
             <div class="field-with-action">
               <input id="room-id" name="room" type="text" maxlength="48" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="例如：moon-2049" required>
-              <button id="random-room-button" class="icon-button" type="button" aria-label="產生隨機房間代號" title="產生隨機房間代號">✦</button>
+              <button id="random-room-button" class="icon-button" type="button" aria-label="換個隨機房號" title="換個隨機房號"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h.1M16 8h.1M12 12h.1M8 16h.1M16 16h.1" stroke-width="3"/></svg></button>
             </div>
 
-            <label for="player-name">議員名稱</label>
-            <input id="player-name" name="name" type="text" maxlength="32" autocomplete="nickname" placeholder="你的顯示名稱" required>
+            <label for="player-name">暱稱</label>
+            <input id="player-name" name="name" type="text" maxlength="32" autocomplete="nickname" placeholder="大家怎麼稱呼你？" required>
 
             <label class="check-option" for="join-as-spectator">
               <input id="join-as-spectator" type="checkbox">
               <span>
-                <strong>以旁觀者加入</strong>
-                <small>不佔玩家席次，進行中的對局無法公開發言。</small>
+                <strong>只想旁觀</strong>
+                <small>不佔名額，開局後不能發言。</small>
               </span>
             </label>
 
@@ -72,20 +62,18 @@
             <p id="join-error" class="form-error" role="alert" hidden></p>
 
             <button id="join-button" class="primary-button" type="submit">
-              <span>進入議會</span>
-              <span aria-hidden="true">→</span>
+              入座
             </button>
           </form>
-          <p class="privacy-note">重連憑證只會保存在這個瀏覽器中。</p>
+          <p class="privacy-note">斷線時，用同一個瀏覽器就能回到原座位。</p>
         </div>
       </section>
 
       <section id="game-view" class="game-view" aria-label="遊戲房間" hidden>
         <div class="room-bar panel">
           <div>
-            <p class="eyebrow">COUNCIL CHAMBER</p>
             <div class="room-title-line">
-              <h1>房間 <span id="room-code">—</span></h1>
+              <h1>房號 <span id="room-code">—</span></h1>
               <button id="invite-button" class="text-button" type="button" aria-haspopup="dialog">邀請朋友</button>
             </div>
           </div>
@@ -110,18 +98,20 @@
               <small>席次</small>
               <strong id="room-capacity">0 / 12</strong>
             </div>
+            <button id="settings-button" class="ghost-button" type="button" aria-haspopup="dialog">設定</button>
             <button id="leave-button" class="ghost-button" type="button">離開</button>
           </div>
         </div>
 
+        <nav class="shortcuts" aria-label="房間導覽">
+          <span id="mobile-clock" hidden></span>
+          <a href="#table">對局</a><a href="#seats">玩家</a><a href="#talk">聊天</a><a href="#history">紀錄</a>
+        </nav>
         <div class="game-layout">
-          <aside class="left-column">
+          <aside id="seats" class="left-column">
             <section class="identity-card panel" aria-labelledby="identity-title">
               <div class="section-title-row">
-                <div>
-                  <p class="eyebrow">YOUR IDENTITY</p>
-                  <h2 id="identity-title">你的身分</h2>
-                </div>
+                <h2 id="identity-title">你的身分</h2>
                 <span id="life-badge" class="badge">存活</span>
               </div>
               <div id="role-sigil" class="role-sigil" data-role="UNKNOWN" aria-hidden="true">?</div>
@@ -135,7 +125,7 @@
 
             <section class="players-card panel" aria-labelledby="players-title">
               <div class="section-title-row compact">
-                <h2 id="players-title">議員席次</h2>
+                <h2 id="players-title">玩家</h2>
                 <span id="player-count" class="count-badge">0</span>
               </div>
               <ul id="player-list" class="player-list"></ul>
@@ -149,108 +139,15 @@
               <ul id="spectator-list" class="spectator-list"></ul>
             </section>
 
-            <section id="game-settings-card" class="game-settings-card panel" aria-labelledby="game-settings-title">
-              <div class="section-title-row compact">
-                <div>
-                  <p class="eyebrow">GAME RULES</p>
-                  <h2 id="game-settings-title">本局設定</h2>
-                </div>
-                <span id="game-settings-preset-badge" class="count-badge">標準</span>
-              </div>
-              <ul id="game-settings-summary" class="settings-summary"></ul>
-
-              <form id="game-settings-form" class="settings-form" hidden>
-                <label for="game-preset-select">規則預設</label>
-                <select id="game-preset-select"></select>
-
-                <div class="settings-grid">
-                  <label>
-                    夜晚秒數
-                    <input id="setting-night-seconds" type="number" min="1" max="3600" step="1" required>
-                  </label>
-                  <label>
-                    討論秒數
-                    <input id="setting-discussion-seconds" type="number" min="1" max="3600" step="1" required>
-                  </label>
-                  <label>
-                    投票秒數
-                    <input id="setting-voting-seconds" type="number" min="1" max="3600" step="1" required>
-                  </label>
-                  <label>
-                    遺言秒數
-                    <input id="setting-last-words-seconds" type="number" min="1" max="3600" step="1" required>
-                  </label>
-                  <label>
-                    最低人數
-                    <input id="setting-minimum-players" type="number" min="2" max="20" step="1" required>
-                  </label>
-                  <label>
-                    殺手人數
-                    <input id="setting-killers" type="number" min="1" max="1" step="1" value="1" readonly required>
-                  </label>
-                </div>
-
-                <fieldset class="settings-role-options">
-                  <legend>可用特殊角色</legend>
-                  <label><input id="setting-detective" type="checkbox"> 偵探</label>
-                  <label><input id="setting-doctor" type="checkbox"> 醫生</label>
-                  <label><input id="setting-escort" type="checkbox"> 阻擋者</label>
-                  <label><input id="setting-shooter" type="checkbox"> 槍手</label>
-                </fieldset>
-
-                <label class="inline-check" for="setting-reveal-roles">
-                  <input id="setting-reveal-roles" type="checkbox">
-                  玩家死亡後公開身分
-                </label>
-
-                <button id="game-settings-submit" class="secondary-button" type="submit">更新遊戲設定</button>
-                <p id="game-settings-hint" class="action-hint"></p>
-              </form>
-            </section>
-
-            <section id="room-admin-card" class="room-admin-card panel" aria-labelledby="room-admin-title" hidden>
-              <div class="section-title-row compact">
-                <div>
-                  <p class="eyebrow">ROOM CONTROL</p>
-                  <h2 id="room-admin-title">房主管理</h2>
-                </div>
-              </div>
-              <div class="admin-actions">
-                <button id="room-lock-button" class="secondary-button" type="button">鎖定房間</button>
-
-                <form id="player-limit-form">
-                  <label for="player-limit-input">玩家上限</label>
-                  <div class="compact-form-row">
-                    <input id="player-limit-input" type="number" min="2" max="20" required>
-                    <button class="ghost-button" type="submit">更新</button>
-                  </div>
-                </form>
-
-                <form id="owner-transfer-form">
-                  <label for="owner-transfer-target">轉移房主</label>
-                  <div class="compact-form-row">
-                    <select id="owner-transfer-target"></select>
-                    <button class="ghost-button" type="submit">轉移</button>
-                  </div>
-                </form>
-
-                <button id="return-waiting-button" class="danger-button" type="button" hidden>返回等待室</button>
-                <p id="room-admin-hint" class="action-hint"></p>
-              </div>
-            </section>
           </aside>
 
           <div class="center-column">
-            <section class="phase-card panel" aria-labelledby="phase-title">
-              <div id="phase-art" class="phase-art" data-phase="WAITING" aria-hidden="true">
-                <span class="phase-orbit orbit-one"></span>
-                <span class="phase-orbit orbit-two"></span>
-                <span class="phase-symbol">◐</span>
-              </div>
+            <section id="table" class="phase-card panel" aria-labelledby="phase-title">
+              <div id="phase-art" class="phase-art" data-phase="WAITING" aria-hidden="true"></div>
               <div class="phase-content">
-                <p id="phase-kicker" class="eyebrow">ASSEMBLING</p>
-                <h2 id="phase-title">等待議員就座</h2>
-                <p id="phase-description" class="phase-description">所有非房主玩家準備完成後，房主即可開始遊戲。</p>
+                <p id="phase-kicker" class="phase-name" role="status">等待中</p>
+                <h2 id="phase-title">等大家入座</h2>
+                <p id="phase-description" class="phase-description">等大家準備好，房主就能開局。</p>
 
                 <div id="result-panel" class="result-panel" hidden>
                   <span id="result-icon" aria-hidden="true">✦</span>
@@ -264,7 +161,7 @@
                 <div id="waiting-actions" class="action-block">
                   <button id="ready-button" class="secondary-button" type="button" hidden>切換準備</button>
                   <button id="start-game-button" class="primary-button" type="button" hidden>
-                    <span>開始遊戲</span><span aria-hidden="true">→</span>
+                    <span>開始遊戲</span>
                   </button>
                   <p id="waiting-hint" class="action-hint"></p>
                 </div>
@@ -281,7 +178,7 @@
 
                 <div id="discussion-actions" class="action-block" hidden>
                   <button id="start-vote-button" class="primary-button" type="button" hidden>
-                    <span>開始表決</span><span aria-hidden="true">→</span>
+                    <span>開始表決</span>
                   </button>
                   <p id="discussion-hint" class="action-hint"></p>
                 </div>
@@ -304,16 +201,24 @@
               </div>
             </section>
 
-            <section class="chat-card panel" aria-labelledby="chat-title">
+            <section id="history" class="log-card panel" aria-labelledby="log-title">
               <div class="section-title-row compact">
                 <div>
-                  <p class="eyebrow">PUBLIC CHANNEL</p>
-                  <h2 id="chat-title">議會頻道</h2>
+                  <h2 id="log-title">對局紀錄</h2>
                 </div>
-                <span class="live-badge"><span aria-hidden="true"></span> LIVE</span>
               </div>
+              <ol id="event-log" class="event-log">
+                <li class="empty-message">開局後，這裡會記錄每一輪發生的事。</li>
+              </ol>
+            </section>
+
+          </div>
+
+          <aside class="right-column">
+            <section id="talk" class="chat-card panel" aria-labelledby="chat-title">
+              <div class="section-title-row compact"><h2 id="chat-title">公開聊天</h2></div>
               <ol id="chat-list" class="chat-list" aria-live="polite">
-                <li id="chat-empty" class="empty-message">尚無發言。打破沉默，但別太早暴露自己。</li>
+                <li id="chat-empty" class="empty-message">還沒有人發言。</li>
               </ol>
               <form id="chat-form" class="chat-form">
                 <label class="sr-only" for="chat-message">聊天訊息</label>
@@ -322,37 +227,121 @@
               </form>
               <p id="chat-hint" class="action-hint"></p>
             </section>
-          </div>
-
-          <aside class="right-column">
-            <section class="log-card panel" aria-labelledby="log-title">
-              <div class="section-title-row compact">
-                <div>
-                  <p class="eyebrow">PUBLIC RECORD</p>
-                  <h2 id="log-title">議會紀錄</h2>
-                </div>
+          </aside>
+        </div>
+        <dialog id="settings" aria-labelledby="game-settings-title">
+          <form method="dialog" class="dismiss"><button aria-label="關閉設定">×</button></form>
+          <section id="game-settings-card" class="game-settings-card panel" aria-labelledby="game-settings-title">
+            <div class="section-title-row compact">
+              <div>
+                <h2 id="game-settings-title">本局設定</h2>
               </div>
-              <ol id="event-log" class="event-log">
-                <li class="empty-message">遊戲事件將記錄於此。</li>
-              </ol>
-            </section>
+              <span id="game-settings-preset-badge" class="count-badge">標準</span>
+            </div>
+            <ul id="game-settings-summary" class="settings-summary"></ul>
 
+            <form id="game-settings-form" class="settings-form" hidden>
+              <label for="game-preset-select">規則預設</label>
+              <select id="game-preset-select"></select>
+
+              <div class="settings-grid">
+                <label>
+                  夜晚秒數
+                  <input id="setting-night-seconds" type="number" min="1" max="3600" step="1" required>
+                </label>
+                <label>
+                  討論秒數
+                  <input id="setting-discussion-seconds" type="number" min="1" max="3600" step="1" required>
+                </label>
+                <label>
+                  投票秒數
+                  <input id="setting-voting-seconds" type="number" min="1" max="3600" step="1" required>
+                </label>
+                <label>
+                  遺言秒數
+                  <input id="setting-last-words-seconds" type="number" min="1" max="3600" step="1" required>
+                </label>
+                <label>
+                  最低人數
+                  <input id="setting-minimum-players" type="number" min="2" max="20" step="1" required>
+                </label>
+                <label>
+                  殺手人數
+                  <input id="setting-killers" type="number" min="1" max="1" step="1" value="1" readonly required>
+                </label>
+              </div>
+
+              <fieldset class="settings-role-options">
+                <legend>可用特殊角色</legend>
+                <label><input id="setting-detective" type="checkbox"> 偵探</label>
+                <label><input id="setting-doctor" type="checkbox"> 醫生</label>
+                <label><input id="setting-escort" type="checkbox"> 阻擋者</label>
+                <label><input id="setting-shooter" type="checkbox"> 槍手</label>
+              </fieldset>
+
+              <label class="inline-check" for="setting-reveal-roles">
+                <input id="setting-reveal-roles" type="checkbox">
+                玩家出局時公開身分
+              </label>
+
+              <button id="game-settings-submit" class="secondary-button" type="submit">更新遊戲設定</button>
+              <p id="game-settings-hint" class="action-hint"></p>
+            </form>
+          </section>
+
+          <section id="room-admin-card" class="room-admin-card panel" aria-labelledby="room-admin-title" hidden>
+            <div class="section-title-row compact">
+              <div>
+                <h2 id="room-admin-title">房主管理</h2>
+              </div>
+            </div>
+            <div class="admin-actions">
+              <button id="room-lock-button" class="secondary-button" type="button">鎖定房間</button>
+
+              <form id="player-limit-form">
+                <label for="player-limit-input">玩家上限</label>
+                <div class="compact-form-row">
+                  <input id="player-limit-input" type="number" min="2" max="20" required>
+                  <button class="ghost-button" type="submit">更新</button>
+                </div>
+              </form>
+
+              <form id="owner-transfer-form">
+                <label for="owner-transfer-target">轉移房主</label>
+                <div class="compact-form-row">
+                  <select id="owner-transfer-target"></select>
+                  <button class="ghost-button" type="submit">轉移</button>
+                </div>
+              </form>
+
+              <button id="return-waiting-button" class="danger-button" type="button" hidden>返回等待室</button>
+              <p id="room-admin-hint" class="action-hint"></p>
+            </div>
+          </section>
+        </dialog>
+      </section>
+    </main>
+
+    <dialog id="guide" aria-labelledby="guide-title">
+      <form method="dialog" class="dismiss"><button aria-label="關閉說明">×</button></form>
+      <h2 id="guide-title">怎麼玩？</h2>
+      <p>一人先開房，把房號或邀請連結傳給朋友。其他玩家都按下準備後，房主就能開局。</p>
+      <h3>入夜</h3>
+      <p>先看自己的身分，別讓旁邊的人看見。有夜間能力的人，選好目標再送出，也可以跳過。</p>
+      <h3>天亮</h3>
+      <p>看看昨晚發生了什麼，和大家討論誰最可疑。還在場上的人可以投票，也可以棄權。</p>
             <section class="rules-card panel">
-              <p class="eyebrow">WIN CONDITIONS</p>
               <h2>勝利條件</h2>
               <div class="rule-row">
-                <span class="rule-icon villagers">✦</span>
+                <span aria-hidden="true" class="rule-icon villagers">✦</span>
                 <p><strong>議會陣營</strong><small>找出並淘汰所有殺手</small></p>
               </div>
               <div class="rule-row">
-                <span class="rule-icon killers">◆</span>
+                <span aria-hidden="true" class="rule-icon killers">◆</span>
                 <p><strong>殺手陣營</strong><small>控制半數以上存活席次</small></p>
               </div>
             </section>
-          </aside>
-        </div>
-      </section>
-    </main>
+    </dialog>
 
     <dialog id="invite" aria-labelledby="invite-title">
       <form method="dialog"><button class="ghost-button" aria-label="關閉邀請">×</button></form>

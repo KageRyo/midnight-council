@@ -11,6 +11,7 @@ internal/webui/
 ├── handler.go             embedded asset HTTP handler
 ├── handler_test.go        routing and response-header tests
 └── static/
+    ├── council.webp       original cover and phase art
     ├── index.html         semantic application structure
     ├── app.css            desktop and mobile presentation
     ├── vendor/qrcode.mjs  lazy-loaded QR encoder (see NOTICE)
@@ -33,6 +34,13 @@ Invitation links use `?room={room_id}`. They include only the public room ID and
 Choose **邀請朋友** to show a QR code, copy the link or open the system share sheet when available. The browser generates the code locally. If clipboard access is unavailable, the link is selected for manual copying. A phone needs a reachable host. A localhost URL only works on the device running the server.
 
 On small screens an invitation opens directly on the join form. The guest still chooses a name and confirms entry.
+
+## Room controls
+
+Open **玩法說明** for the rules. **設定** shows the current preset and the
+controls available to the room owner, including the rematch action. On
+phones, use **對局**, **玩家**, **聊天**, and **紀錄** to jump between
+sections. These controls leave the invitation URL unchanged.
 
 ## Rendering Rules
 

@@ -26,9 +26,13 @@ test("mobile invite shares only the room and lets a second player join", async (
     await expect(guest.locator("#player-list")).toContainText("月亮");
     await owner.keyboard.press("Escape");
     await expect(owner.locator("#player-list")).toContainText("星星");
+    await guest.getByRole("link", { name: "聊天" }).tap();
+    await expect(guest.locator("#chat-message")).toBeInViewport();
     await guest.locator("#chat-message").fill("一起玩嗎？");
     await guest.locator("#chat-message").press("Enter");
     await expect(owner.locator("#chat-list")).toContainText("一起玩嗎？");
+    await guest.getByRole("link", { name: "對局" }).tap();
+    await expect(guest.locator("#ready-button")).toBeInViewport();
     await guest.locator("#ready-button").tap();
     await expect(owner.locator("#chat-list .chat-message")).toHaveCount(1);
   } finally {
