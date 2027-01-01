@@ -4,7 +4,7 @@
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Go 1.26.9+](https://img.shields.io/badge/Go-1.26.9%2B-00ADD8?logo=go&logoColor=white)](go.mod)
 
-Midnight Council is a browser-based, real-time social deduction game prototype inspired by classic night-and-day party games.
+Midnight Council is a real-time social deduction game you play in a browser.
 
 ![One made-up round of Midnight Council in five steps: lobby, night, discussion, vote, and result. The text under the picture describes each step.](docs/assets/round-demo.gif)
 
@@ -25,11 +25,11 @@ The recording skips the short last-words phase after the vote and leaves out the
 
 </details>
 
-The Go server and its embedded web client support the following game flow: nickname-based player or spectator join, room readiness and administration, owner start, random hidden-role assignment, real-time chat, night actions, day discussion, voting, execution, timed last words, win detection, settlement, return to waiting, rematches, and reconnect-token based disconnect/reconnect.
+The Go server includes the web client. Join with a nickname to play or watch. The host manages the room and starts each round. Players get a secret role, act at night, chat and vote by day, and can leave timed last words after a vote. The server checks who won, reveals the roles and supports rematches. A reconnect token lets you return after a dropped connection.
 
 ## Project Status
 
-Midnight Council is an experimental pre-release prototype that you can play locally. APIs may change between pre-release versions, and no public hosted demo is available yet.
+You can play locally. The API may change before release. No public demo is available yet.
 
 The source code is licensed under the Apache License, Version 2.0. See
 [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE) for the license and attribution

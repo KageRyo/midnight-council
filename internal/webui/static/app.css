@@ -72,7 +72,6 @@ small,
 .action-hint,
 .empty-message,
 .resume-note,
-.privacy-note,
 .form-error {
   font-size: 0.875rem;
   color: var(--muted);
@@ -358,8 +357,7 @@ body:has(#join-view:not([hidden])) .connection-status {
   font-size: 2rem;
   letter-spacing: 0.12em;
 }
-.intro,
-.privacy-note {
+.intro {
   text-align: center;
   color: var(--muted);
 }
@@ -401,10 +399,6 @@ body:has(#join-view:not([hidden])) .connection-status {
   letter-spacing: 0.16em;
   height: 54px;
   margin-top: 8px;
-}
-.privacy-note {
-  margin-top: 16px;
-  font-size: 0.81rem;
 }
 
 /* Table, roster and public conversation */
@@ -788,13 +782,12 @@ body:has(#cover[open], #invite[open]) :is(.game-view, #toast) {
   width: min(370px, calc(100% - 28px));
   text-align: center;
 }
-#invite p,
 #invite-note {
   color: var(--muted);
   font-size: 0.9rem;
 }
-#invite p {
-  margin: 12px 0;
+#invite-title {
+  margin-bottom: 16px;
 }
 #invite-qr {
   width: min(100%, 238px);

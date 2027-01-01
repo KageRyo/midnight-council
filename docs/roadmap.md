@@ -1,6 +1,6 @@
 # Roadmap
 
-Midnight Council is focused on turning its playable full-stack prototype into a paced, abuse-resistant game that can be deployed for real groups.
+The next goal is to test a single server with a group of players and check game pacing and abuse controls.
 
 ## Completed
 
@@ -68,4 +68,4 @@ Midnight Council is focused on turning its playable full-stack prototype into a 
 
 ## Current Priority
 
-The playable prototype now has a reproducible local container path, CI evidence, browser-flow coverage, bounded WebSocket admission, trusted proxy handling, a public container PaaS runbook, an Apache-2.0 source license, and initial open-source readiness checks. The immediate next step is to finalize the publication boundary and gather controlled single-instance deployment evidence before considering a public service or multi-process scaling.
+The repository includes a local container setup, CI, browser tests, WebSocket limits, trusted proxy settings, a hosting guide, an Apache-2.0 code license and initial publication checks. Decide what to publish and test one deployed instance before opening the service or adding more instances.

@@ -168,7 +168,7 @@ Before the game ends, public player views omit roles. A player's private view ma
 
 Public snapshots include player and spectator lists, owner ID, lock state, player cap, current settings, the authoritative preset catalog, `phase_started_at`, an optional `phase_deadline`, optional `last_words_player_id`, and `server_time`. The browser uses `server_time` only to compensate for client clock skew when rendering the deadline. It never advances a phase locally.
 
-This projection boundary is a core invariant: hidden state must remain in `internal/room` and must never be derived or trusted from the client.
+Keep hidden state in `internal/room`. Never infer it from client input or trust a client to supply it.
 
 ## Reconnect Lifecycle
 

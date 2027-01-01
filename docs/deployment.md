@@ -46,7 +46,7 @@ Keep the reverse proxy's request/body limits, WebSocket connection limits, and I
 
 ## Container PaaS deployment
 
-This runbook uses [Render's Docker web service](https://render.com/docs/docker) as a concrete example. It also applies to another container PaaS that builds the root `Dockerfile`, injects `PORT`, supports WebSockets, and provides an HTTPS public URL.
+These steps use [Render's Docker web service](https://render.com/docs/docker). Other hosts need to build the root `Dockerfile`, set `PORT`, support WebSockets and provide HTTPS.
 
 ### Create the service
 

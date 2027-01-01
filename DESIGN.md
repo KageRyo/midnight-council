@@ -6,10 +6,10 @@ The visual identity is reserved by [`TRADEMARKS.md`](TRADEMARKS.md). The Apache-
 
 ## Principles
 
-1. **One question at a time.** The phase card sits in the middle and tells the player what is happening and what they can do now. Everything else supports it.
+1. **Show the current action.** Put the phase and the player’s options in the center of the table.
 2. **Never leak a secret.** Show a role, an investigation result, or a target only when the server has sent it to this player. Do not hint at hidden information through color, order, or a disabled control.
-3. **Say it in words.** Color and symbols support a text label. They never replace it.
-4. **Quiet night, one light.** The page is dark and calm. Gold marks the main action and the current focus, so use it sparingly.
+3. **Label each state.** Pair colors and symbols with text.
+4. **Reserve gold for the main action and current focus.** Keep the background dark.
 
 ## Cover and layout
 

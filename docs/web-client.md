@@ -1,12 +1,12 @@
 # Web Client
 
-The web client is a responsive single-page interface served by the same Go process as the WebSocket API. It is intentionally framework-free and embedded in the executable, so local development and deployment do not require Node.js or a separate static-file server.
+The Go executable serves the responsive web client and WebSocket API. The client uses no framework. You can run the game without Node.js or a separate file server.
 
 For colors, type, components, and other visual rules, see [`DESIGN.md`](../DESIGN.md).
 
 ## Sharing a phone at the table
 
-Use 遮住 before placing the phone face up. The cover also opens when a player switches away during a round. The game clock keeps running. Both the cover and the invite QR hide the table across phase changes, including when roles are dealt. Leaving during play asks for confirmation because it deletes the local reconnect token.
+Tap 遮住 before putting your phone face up. Switching apps mid-game also hides the table. The clock keeps running. The cover and invite QR stay open when roles are dealt or the phase changes. Leaving mid-game deletes the reconnect token, so the game asks first.
 
 ## Source Layout
 

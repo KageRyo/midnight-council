@@ -1,6 +1,6 @@
 # Benchmark Baseline
 
-This is a reproducible local smoke benchmark, not a production capacity claim. Repeat it after material transport, actor, or deployment changes and include system-level CPU and memory collection before making capacity decisions.
+These results come from a local smoke test. Repeat it after major transport, actor or deployment changes. Measure system CPU and memory before estimating production capacity.
 
 ## 2026-08-03: 100 rooms × 10 players
 

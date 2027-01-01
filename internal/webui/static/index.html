@@ -39,7 +39,7 @@
             <path d="M29 8L40 16M71 8 60 16M50 27V39" fill="none"/>
           </svg>
           <h2>加入房間</h2>
-          <p class="intro">輸入朋友的房號，或用隨機房號開一間。</p>
+          <p class="intro">輸入朋友的房號，或用預填的房號開房。</p>
           <form id="join-form" novalidate>
             <label for="room-id">房號</label>
             <div class="field-with-action">
@@ -48,7 +48,7 @@
             </div>
 
             <label for="player-name">暱稱</label>
-            <input id="player-name" name="name" type="text" maxlength="32" autocomplete="nickname" placeholder="大家怎麼稱呼你？" required>
+            <input id="player-name" name="name" type="text" maxlength="32" autocomplete="nickname" required>
 
             <label class="check-option" for="join-as-spectator">
               <input id="join-as-spectator" type="checkbox">
@@ -65,7 +65,6 @@
               入座
             </button>
           </form>
-          <p class="privacy-note">斷線時，用同一個瀏覽器就能回到原座位。</p>
         </div>
       </section>
 
@@ -95,7 +94,7 @@
               <strong id="room-access">公開</strong>
             </div>
             <div>
-              <small>席次</small>
+              <small>人數</small>
               <strong id="room-capacity">0 / 12</strong>
             </div>
             <button id="cover-button" class="ghost-button" type="button" aria-haspopup="dialog">遮住</button>
@@ -117,7 +116,7 @@
               </div>
               <div id="role-sigil" class="role-sigil" data-role="UNKNOWN" aria-hidden="true">?</div>
               <strong id="role-name" class="role-name">尚未揭曉</strong>
-              <p id="role-description" class="muted">遊戲開始後，身分將只對你顯示。</p>
+              <p id="role-description" class="muted">開局後，只有你看得到自己的身分。</p>
               <div id="investigation-block" class="investigation-block" hidden>
                 <h3>查驗紀錄</h3>
                 <ol id="investigation-list"></ol>
@@ -179,22 +178,21 @@
 
                 <div id="discussion-actions" class="action-block" hidden>
                   <button id="start-vote-button" class="primary-button" type="button" hidden>
-                    <span>開始表決</span>
+                    <span>開始投票</span>
                   </button>
-                  <p id="discussion-hint" class="action-hint"></p>
                 </div>
 
                 <form id="vote-form" class="action-block" hidden>
                   <label for="vote-target">投票對象</label>
                   <select id="vote-target"></select>
-                  <button class="primary-button" type="submit">送出表決</button>
+                  <button class="primary-button" type="submit">投票</button>
                   <p id="vote-hint" class="action-hint"></p>
                 </form>
 
                 <form id="shoot-form" class="danger-action" hidden>
                   <div>
                     <strong>槍手能力</strong>
-                    <small>整局只能使用一次，目標會立即出局。</small>
+                    <small>每局只能開一槍，中槍的人立刻出局。</small>
                   </div>
                   <select id="shoot-target" aria-label="射擊目標" required></select>
                   <button class="danger-button" type="submit">開槍</button>
@@ -209,7 +207,7 @@
                 </div>
               </div>
               <ol id="event-log" class="event-log">
-                <li class="empty-message">開局後，這裡會記錄每一輪發生的事。</li>
+                <li class="empty-message">還沒有紀錄。</li>
               </ol>
             </section>
 
@@ -316,7 +314,6 @@
               </form>
 
               <button id="return-waiting-button" class="danger-button" type="button" hidden>返回等待室</button>
-              <p id="room-admin-hint" class="action-hint"></p>
             </div>
           </section>
         </dialog>
@@ -326,11 +323,11 @@
     <dialog id="guide" aria-labelledby="guide-title">
       <form method="dialog" class="dismiss"><button aria-label="關閉說明">×</button></form>
       <h2 id="guide-title">怎麼玩？</h2>
-      <p>一人先開房，把房號或邀請連結傳給朋友。其他玩家都按下準備後，房主就能開局。</p>
+      <p>開房後，把房號或連結傳給朋友。大家按「準備」後，房主就能開局。</p>
       <h3>入夜</h3>
-      <p>先看自己的身分，別讓旁邊的人看見。有夜間能力的人，選好目標再送出，也可以跳過。</p>
+      <p>偷偷看自己的身分。晚上有行動的人可以選目標，也可以跳過。</p>
       <h3>天亮</h3>
-      <p>看看昨晚發生了什麼，和大家討論誰最可疑。還在場上的人可以投票，也可以棄權。</p>
+      <p>討論昨晚的線索，再投給你懷疑的人。還沒出局的人都能投，也可以棄權。</p>
             <section class="rules-card panel">
               <h2>勝利條件</h2>
               <div class="rule-row">
@@ -339,7 +336,7 @@
               </div>
               <div class="rule-row">
                 <span aria-hidden="true" class="rule-icon killers">◆</span>
-                <p><strong>殺手陣營</strong><small>控制半數以上存活席次</small></p>
+                <p><strong>殺手陣營</strong><small>場上至少一半的人是殺手</small></p>
               </div>
             </section>
     </dialog>
@@ -349,14 +346,13 @@
         <path d="M5 10 39 44M6 18Q4 20 2 24Q14 42 30 35M12 14Q32 3 46 24Q43 29 38 32M18 23a7 7 0 0 0 8 8M24 17a7 7 0 0 1 7 7" fill="none" stroke="currentColor" stroke-width="2"/>
       </svg>
       <h2 id="cover-title">已遮住牌桌</h2>
-      <p>遊戲還在進行，倒數不會暫停。</p>
+      <p>倒數仍會繼續。</p>
       <form method="dialog"><button class="primary-button">回到牌桌</button></form>
     </dialog>
 
     <dialog id="invite" aria-labelledby="invite-title">
       <form method="dialog"><button class="ghost-button" aria-label="關閉邀請">×</button></form>
       <h2 id="invite-title">邀請朋友</h2>
-      <p>掃描 QR Code，輸入名字就能加入。</p>
       <img id="invite-qr" alt="加入議會的 QR Code" hidden>
       <strong id="invite-code"></strong>
       <input id="invite-link" aria-label="房間邀請連結" readonly>

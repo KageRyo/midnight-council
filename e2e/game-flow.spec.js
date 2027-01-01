@@ -82,7 +82,7 @@ test("four players can complete a private-role game and reset for a rematch", as
 
     await owner.page.locator("#start-vote-button").click();
     for (const participant of participants) {
-      await expect(participant.page.locator("#phase-label")).toHaveText("白天表決");
+      await expect(participant.page.locator("#phase-label")).toHaveText("白天投票");
     }
 
     for (const participant of participants) {
