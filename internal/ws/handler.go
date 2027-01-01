@@ -11,6 +11,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/gorilla/websocket"
@@ -27,6 +28,7 @@ const (
 )
 
 type Handler struct {
+	creating         sync.Map // room ID -> channel closed after the first upgrade attempt
 	hub              *room.Hub
 	upgrader         websocket.Upgrader
 	rateLimits       EventRateLimits
@@ -94,6 +96,7 @@ func NewHandler(hub *room.Hub, options ...HandlerOption) *Handler {
 	}
 	handler.admission = newAdmissionLimiter(handler.connectionLimits)
 	handler.upgrader.CheckOrigin = handler.origins.allows
+	handler.upgrader.HandshakeTimeout = writeWait
 	return handler
 }
 
@@ -124,29 +127,13 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "reconnect token is invalid", http.StatusBadRequest)
 		return
 	}
-	creatingRoom := !h.hub.RoomExists(roomID)
-	if creatingRoom && !h.hub.CanCreateRoom() {
-		http.Error(w, room.ErrRoomLimitReached.Error(), http.StatusTooManyRequests)
-		return
-	}
-	release, err := h.admission.acquire(remoteIP(r, h.trustedProxies), creatingRoom, time.Now())
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusTooManyRequests)
+	conn, actor, release := h.admit(w, r, roomID)
+	if conn == nil {
 		return
 	}
 	defer release()
-
-	conn, err := h.upgrader.Upgrade(w, r, nil)
-	if err != nil {
-		return
-	}
 	defer conn.Close()
 
-	actor, err := h.hub.GetOrCreate(roomID)
-	if err != nil {
-		writeTerminalError(conn, err.Error())
-		return
-	}
 	ctx := r.Context()
 
 	_, err = actor.Dispatch(ctx, room.Event{
@@ -173,6 +160,48 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	permanent := readPump(ctx, actor, subscriptionID, roomID, playerID, playerName, conn, errors, limiter, h.chatPolicy)
 	close(done)
 	unsubscribe(permanent)
+}
+
+// Serialize only the first upgrade for a missing room. Simultaneous guests
+// must not each spend a room creation token. Never hold a global lock over I/O.
+func (h *Handler) admit(w http.ResponseWriter, r *http.Request, roomID string) (*websocket.Conn, *room.Actor, func()) {
+	creatingRoom := false
+	for !h.hub.RoomExists(roomID) {
+		ready := make(chan struct{})
+		pending, loaded := h.creating.LoadOrStore(roomID, ready)
+		if !loaded {
+			defer func() { h.creating.Delete(roomID); close(ready) }()
+			creatingRoom = !h.hub.RoomExists(roomID)
+			break
+		}
+		select {
+		case <-pending.(chan struct{}):
+		case <-r.Context().Done():
+			return nil, nil, nil
+		}
+	}
+	if creatingRoom && !h.hub.CanCreateRoom() {
+		http.Error(w, room.ErrRoomLimitReached.Error(), http.StatusTooManyRequests)
+		return nil, nil, nil
+	}
+	release, err := h.admission.acquire(remoteIP(r, h.trustedProxies), creatingRoom, time.Now())
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusTooManyRequests)
+		return nil, nil, nil
+	}
+	conn, err := h.upgrader.Upgrade(w, r, nil)
+	if err != nil {
+		release()
+		return nil, nil, nil
+	}
+	actor, err := h.hub.GetOrCreate(roomID)
+	if err != nil {
+		writeTerminalError(conn, err.Error())
+		conn.Close()
+		release()
+		return nil, nil, nil
+	}
+	return conn, actor, release
 }
 
 func readPump(

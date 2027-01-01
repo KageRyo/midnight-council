@@ -163,3 +163,49 @@ func assertAdmissionError(t *testing.T, response *http.Response, want error) {
 		t.Fatalf("response body = %q, read error = %v, want %q", body, err, want)
 	}
 }
+
+func TestConcurrentGuestsSpendOneRoomCreation(t *testing.T) {
+	limits := DefaultConnectionLimits()
+	limits.RoomCreates = RateLimit{EventsPerSecond: 0.01, Burst: 1}
+	server := httptest.NewServer(NewHandler(room.NewHub(), WithConnectionLimits(limits)))
+	defer server.Close()
+	start := make(chan struct{})
+	type result struct {
+		conn *websocket.Conn
+		err  error
+	}
+	results := make(chan result, 4)
+	for _, id := range []string{"alice", "bob", "cora", "dan"} {
+		go func() {
+			<-start
+			conn, resp, err := dialParticipantInRoom(server.URL, "party", id, id, nil)
+			if err != nil && resp != nil {
+				resp.Body.Close()
+			}
+			results <- result{conn, err}
+		}()
+	}
+	close(start)
+	for range 4 {
+		r := <-results
+		if r.err != nil {
+			t.Errorf("same-room guest rejected: %v", r.err)
+			continue
+		}
+		defer r.conn.Close()
+		_ = r.conn.SetReadDeadline(time.Now().Add(3 * time.Second))
+		var first wireEnvelope
+		if err := r.conn.ReadJSON(&first); err != nil || first.State == nil || first.State.RoomID != "party" {
+			t.Errorf("guest did not join: %v", err)
+		}
+	}
+	conn, resp, err := dialParticipantInRoom(server.URL, "another", "eve", "Eve", nil)
+	if err == nil {
+		conn.Close()
+		t.Fatal("another room exceeded creation quota")
+	}
+	if resp == nil || resp.StatusCode != http.StatusTooManyRequests {
+		t.Fatalf("expected 429, got %v", err)
+	}
+	assertAdmissionError(t, resp, ErrRoomCreationRateLimited)
+}
