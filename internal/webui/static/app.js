@@ -157,6 +157,8 @@
       "round-label",
       "room-access",
       "room-capacity",
+      "cover",
+      "cover-button",
       "leave-button",
       "life-badge",
       "role-sigil",
@@ -277,6 +279,7 @@
       section.focus({ preventScroll: true });
       section.scrollIntoView({ block: "start" });
     });
+    ui.coverButton.addEventListener("click", () => ui.cover.showModal());
     ui.leaveButton.addEventListener("click", leaveRoom);
     ui.readyButton.addEventListener("click", toggleReady);
     ui.startGameButton.addEventListener("click", () => sendEvent({ type: "start_game" }));
@@ -422,7 +425,11 @@
         if (!envelope.state) {
           return;
         }
-        if (app.state && app.state.phase !== envelope.state.phase) closeDialogs();
+        if (app.state && app.state.phase !== envelope.state.phase) {
+          // Keep a shared QR code or covered table private through the deal.
+          ui.guide.close();
+          ui.settings.close();
+        }
         syncServerClock(envelope.state.server_time);
         app.state = envelope.state;
         const previousToken = app.private?.reconnect_token;
@@ -432,6 +439,7 @@
           saveCurrentSession(app.private.reconnect_token);
         }
         enterGameView();
+        coverHiddenGame();
         render();
         scheduleActivityTimer();
         break;
@@ -583,7 +591,12 @@
     if (window.location.href !== url) window.history.replaceState(null, "", url);
   }
 
+  function playing() {
+    return app.state && !app.spectator && !["WAITING", "FINISHED"].includes(app.state.phase);
+  }
+
   function leaveRoom() {
+    if (playing() && !window.confirm("離開後就不能回到原本的座位。確定要離開嗎？")) return;
     app.intentionallyClosed = true;
     app.reconnectBlocked = true;
     clearReconnectTimer();
@@ -660,6 +673,12 @@
     scheduleActivityTimer();
   }
 
+  function coverHiddenGame() {
+    if (document.hidden && playing() && !ui.invite.open && !ui.cover.open) {
+      ui.cover.showModal();
+    }
+  }
+
   function handleVisibilityChange() {
     if (!app.state) {
       return;
@@ -667,6 +686,7 @@
     if (!document.hidden) {
       app.lastActivityAt = Date.now();
     }
+    coverHiddenGame();
     app.desiredAFK = document.hidden;
     flushPresence();
     scheduleActivityTimer();
@@ -1498,7 +1518,7 @@
   }
 
   function closeDialogs() {
-    for (const dialog of [ui.guide, ui.invite, ui.settings]) dialog.close();
+    for (const dialog of [ui.guide, ui.invite, ui.settings, ui.cover]) dialog.close();
   }
 
   function inviteURL() {

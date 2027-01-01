@@ -769,6 +769,21 @@ dialog .section-title-row {
   margin-right: 12px;
   color: var(--gold);
 }
+#cover::backdrop,
+#invite::backdrop {
+  background: var(--ink);
+}
+body:has(#cover[open], #invite[open]) :is(.game-view, #toast) {
+  visibility: hidden;
+}
+#cover svg {
+  color: var(--gold);
+}
+#cover p {
+  color: var(--muted);
+  margin: 8px 0 24px;
+}
+#cover,
 #invite {
   width: min(370px, calc(100% - 28px));
   text-align: center;

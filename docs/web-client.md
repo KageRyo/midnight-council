@@ -4,6 +4,10 @@ The web client is a responsive single-page interface served by the same Go proce
 
 For colors, type, components, and other visual rules, see [`DESIGN.md`](../DESIGN.md).
 
+## Sharing a phone at the table
+
+Use 遮住 before placing the phone face up. The cover also opens when a player switches away during a round. The game clock keeps running. Both the cover and the invite QR hide the table across phase changes, including when roles are dealt. Leaving during play asks for confirmation because it deletes the local reconnect token.
+
 ## Source Layout
 
 ```text

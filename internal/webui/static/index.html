@@ -98,6 +98,7 @@
               <small>席次</small>
               <strong id="room-capacity">0 / 12</strong>
             </div>
+            <button id="cover-button" class="ghost-button" type="button" aria-haspopup="dialog">遮住</button>
             <button id="settings-button" class="ghost-button" type="button" aria-haspopup="dialog">設定</button>
             <button id="leave-button" class="ghost-button" type="button">離開</button>
           </div>
@@ -341,6 +342,15 @@
                 <p><strong>殺手陣營</strong><small>控制半數以上存活席次</small></p>
               </div>
             </section>
+    </dialog>
+
+    <dialog id="cover" aria-labelledby="cover-title">
+      <svg viewBox="0 0 48 48" width="58" aria-hidden="true">
+        <path d="M5 10 39 44M6 18Q4 20 2 24Q14 42 30 35M12 14Q32 3 46 24Q43 29 38 32M18 23a7 7 0 0 0 8 8M24 17a7 7 0 0 1 7 7" fill="none" stroke="currentColor" stroke-width="2"/>
+      </svg>
+      <h2 id="cover-title">已遮住牌桌</h2>
+      <p>遊戲還在進行，倒數不會暫停。</p>
+      <form method="dialog"><button class="primary-button">回到牌桌</button></form>
     </dialog>
 
     <dialog id="invite" aria-labelledby="invite-title">

@@ -34,7 +34,13 @@ test("four players can complete a private-role game and reset for a rematch", as
       await participant.page.locator("#ready-button").click();
     }
     await expect(owner.page.locator("#start-game-button")).toBeEnabled();
+    const guest = participants[1].page;
+    await guest.locator("#invite-button").click();
     await owner.page.locator("#start-game-button").click();
+    await expect(guest.locator("#phase-label")).toHaveText("夜晚");
+    await expect(guest.locator("#invite")).toBeVisible();
+    await expect(guest.locator("#role-name")).toBeHidden();
+    await guest.keyboard.press("Escape");
 
     for (const participant of participants) {
       await expect(participant.page.locator("#phase-label")).toHaveText("夜晚");
@@ -50,6 +56,15 @@ test("four players can complete a private-role game and reset for a rematch", as
       }
     }
     expect(killerParticipant, "one participant should receive the killer role").toBeTruthy();
+
+    const killer = killerParticipant.page;
+    await killer.locator("#cover-button").click();
+    await expect(killer.locator("#role-name")).toBeHidden();
+    await expect(killer.locator("#night-target")).toBeHidden();
+    await killer.locator("#cover button").click();
+    // Playwright dismisses unhandled confirmation dialogs.
+    await killer.locator("#leave-button").click();
+    await expect(killer.locator("#night-target")).toBeVisible();
 
     await killerParticipant.page.locator("#night-target").selectOption({ index: 1 });
     await killerParticipant.page.locator("#night-action-button").click();
